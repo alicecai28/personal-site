@@ -1,0 +1,565 @@
+/* Shared by every page: type, palette, the hamburger + dropdown, the back
+   control, and the background blob layer.
+
+   These live in one file rather than being copied per page so the nav lands in
+   exactly the same spot on the hero as on reading, writing and anything added
+   later — a duplicated block drifts the moment one copy is edited. */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  src: url('fonts/LibreCaslonCondensed-Regular.woff2') format('woff2'),
+       url('fonts/LibreCaslonCondensed-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  src: url('fonts/LibreCaslonCondensed-Italic.woff2') format('woff2'),
+       url('fonts/LibreCaslonCondensed-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  src: url('fonts/LibreCaslonCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  src: url('fonts/LibreCaslonCondensed-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+}
+
+:root {
+  --cream:  #F5EEE4;
+  --dark:   #231F1C;
+
+  /* Palette — exact hex codes, rendered with per-blob transparency */
+  --red:    #d14a38;
+  --blue:   #7798be;
+  --pink:   #e06188;
+  --yellow: #ffb927;
+  --navy:   #184762;
+  --purple: #ab88b2;
+
+  --sans: 'ITC Franklin Gothic LT', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+
+  /* Page type scale. writing.html is the reference — reading, cooking and
+     projects all draw from these so a title is the same size everywhere and
+     a new page can't quietly invent its own. */
+  --fs-title: clamp(56px, 8vw, 96px);   /* page heading */
+  /* A piece's title is a sentence rather than a single word, so it steps down
+     from the section headings — otherwise a long one eats the page. */
+  --fs-title-sm: clamp(38px, 5.4vw, 66px);
+  --fs-lead:  clamp(22px, 2.8vw, 30px); /* section headings, standfirsts */
+  --fs-body:  clamp(15px, 1.8vw, 18px); /* lists and running text */
+  /* Long-form prose sits a step below the body size — a list is scanned, an
+     essay is read, and a smaller face is easier to hold a line in. */
+  --fs-prose: clamp(15px, 1.15vw, 16px);
+  --fs-small: 12px;                     /* labels, captions */
+}
+
+body {
+  font-family: 'Libre Caslon Condensed', Georgia, serif;
+  background-color: var(--cream);
+  color: var(--dark);
+}
+
+/* ── Hamburger nav + dropdown ── */
+.nav {
+  position: absolute;
+  top: 38px;
+  right: 46px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* A real button, so the menu is reachable by keyboard and announced to
+   screen readers rather than being a decorative stack of divs */
+.nav-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.nav-toggle span {
+  display: block;
+  width: 26px;
+  height: 2px;
+  background: var(--dark);
+  border-radius: 1px;
+}
+
+.menu {
+  list-style: none;
+  margin: 18px 4px 0 0;
+  text-align: right;
+  /* Hidden but still laid out, so the staggered items have somewhere to
+     animate from. pointer-events keeps it unclickable while closed. */
+  pointer-events: none;
+}
+
+.menu a {
+  /* inline-block, not block, so the box hugs the word — the underline overlay
+     below spans the box and would otherwise run the full menu width */
+  display: inline-block;
+  position: relative;
+  font-family: 'Libre Caslon Condensed', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  /* This face has no light weight, so the only lever on how heavy it
+     reads is the rasterizer: greyscale smoothing thins the stems. */
+  -webkit-font-smoothing: antialiased;
+  font-size: clamp(23px, 2.5vw, 34px);
+  line-height: 1.42;
+  color: var(--dark);
+  opacity: 0.88;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.menu a:hover,
+.menu a:focus-visible { opacity: 1; }
+
+/* Hover underline. It has to satisfy two things at once: break around the
+   descenders of g, j and p, and sweep in from the right.
+
+   Skip-ink only comes from a real text-decoration, and a decoration can't be
+   wiped on — so the rule belongs to a second copy of the word, stacked exactly
+   over the first with its glyphs painted transparent, and that copy is
+   revealed with clip-path. The copy is a real element rather than a pseudo so
+   it can carry aria-hidden and stay out of the accessibility tree; a
+   pseudo-element's content is announced by most screen readers, which would
+   make every menu item read twice. */
+.menu a .ul {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: none;
+
+  color: transparent;                 /* glyphs invisible … */
+  text-decoration: underline;
+  text-decoration-color: var(--dark); /* … but the rule still paints */
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: auto;
+  /* High enough that the descenders actually cross it — a line sitting below
+     them has nothing to skip, and draws unbroken. */
+  text-underline-offset: 0.14em;
+
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu a:hover .ul,
+.menu a:focus-visible .ul { clip-path: inset(0 0 0 0); }
+
+/* Each item starts low and faded. Opening lifts them in one after
+   another; closing drops them out in reverse — bottom item first — so the
+   menu folds away in the order it unfolded rather than blinking out. */
+.menu li {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 1, 1);
+}
+.menu li:nth-child(1) { transition-delay: 0.18s; }
+.menu li:nth-child(2) { transition-delay: 0.12s; }
+.menu li:nth-child(3) { transition-delay: 0.06s; }
+.menu li:nth-child(4) { transition-delay: 0s; }
+
+.menu-open .menu { pointer-events: auto; }
+.menu-open .menu li {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The stagger on the way in */
+.menu-open .menu li:nth-child(1) { transition-delay: 0.06s; }
+.menu-open .menu li:nth-child(2) { transition-delay: 0.14s; }
+.menu-open .menu li:nth-child(3) { transition-delay: 0.22s; }
+.menu-open .menu li:nth-child(4) { transition-delay: 0.30s; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* :nth-child(n) matches the staggered rules' specificity so these win
+     on source order alone, without !important */
+  .menu li { transition: opacity 0.2s ease; transform: none; }
+  .menu-open .menu li { transition: opacity 0.2s ease; transform: none; }
+  .menu li:nth-child(n),
+  .menu-open .menu li:nth-child(n) { transition-delay: 0s; }
+  .menu a .ul { transition: none; }
+}
+
+/* ── Page shell ──
+   The frame every non-hero page sits in. Individual pages set their own
+   alignment and any extra bottom room; the sizes come from the scale above. */
+.page {
+  position: relative;
+  z-index: 10;
+  padding: 120px 40px 110px;
+}
+
+.page h1 {
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1;
+  text-align: center;
+}
+
+.section-title {
+  font-size: var(--fs-lead);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .page { padding: 104px 22px 90px; }
+}
+
+/* ── Article ──
+   The template for a single piece of writing. There is deliberately no
+   hamburger here: a piece is a dead end, and the only way onward is back to
+   the writing index.
+
+   Prose is set in the sans at --fs-body — the same size as the reading list —
+   on a measure held in `em` so the line length stays constant as the size
+   clamps. Paragraph spacing is one blank line, which is what separates blocks
+   without needing an indent. */
+.article h1 {
+  font-size: var(--fs-title-sm);
+  /* In em, so the gap tracks the title rather than fixing at one size */
+  margin-bottom: 0.78em;
+  text-wrap: balance;
+}
+
+.article .prose {
+  font-family: var(--sans);
+  font-size: var(--fs-prose);
+  line-height: 1.65;
+  /* Held in em so the line length is the same whatever the size clamps to.
+     This one number is the measure — 38em lands at ~100 characters a line in
+     the sans the site falls back to. Lowering it widens the margins either
+     side; raising it lengthens the line. */
+  max-width: 38em;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* One blank line between paragraphs — enough to separate blocks without an
+   indent, which is what the mockup does. */
+.article .prose p { margin-bottom: 1.6em; }
+.article .prose p:last-child { margin-bottom: 0; }
+
+.article .prose em { font-style: italic; }
+
+/* Quoted extracts. Indented on both sides rather than marked with a rule or
+   quote marks — the inset alone is enough to step it out of the argument, and
+   it keeps the page as quiet as the rest of the piece. */
+.article .prose blockquote {
+  margin: 1.8em 0 1.8em 2.6em;
+  padding-right: 2em;
+}
+.article .prose blockquote p:last-child { margin-bottom: 0; }
+
+@media (max-width: 560px) {
+  .article .prose blockquote { margin-left: 1.2em; padding-right: 0; }
+}
+
+/* Numbered lists sit inside the argument, indented like an extract */
+.article .prose ol {
+  margin: 0 0 1.6em 2.6em;
+  padding-left: 1.4em;
+}
+.article .prose ol li { margin-bottom: 0.4em; }
+.article .prose ol li:last-child { margin-bottom: 0; }
+
+@media (max-width: 560px) {
+  .article .prose ol { margin-left: 1.2em; }
+}
+
+/* Images run the full width of the column */
+.article .prose figure { margin: 0 0 1.9em; }
+.article .prose figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Footnotes ──
+   The list at the foot of the page is the real footnote; each one is also
+   echoed into the left margin beside the line that cites it, quieter and
+   smaller. Both point at the same text, written once in the markup and copied
+   into the margin by notes.js. */
+.article .prose sup {
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: super;
+}
+.article .prose sup a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.7;
+}
+.article .prose sup a:hover { opacity: 1; }
+
+/* Vertical placement has to be measured, so notes.js sets `top`: CSS can put
+   the echo out in the margin or align it to the citing line, but not both —
+   the margin position needs the paragraph as its containing block, and the
+   paragraph's top is not where the citation sits. */
+.article .prose p { position: relative; }
+.article .prose .sidenote {
+  position: absolute;
+  top: 0;
+  left: -13.5em;
+  width: 11em;
+  text-align: right;
+  font-size: 0.78em;
+  line-height: 1.45;
+  opacity: 0.45;
+}
+.article .prose .sidenote .num { margin-right: 0.35em; }
+
+/* Under ~1000px the margins are too narrow to hold the echo; the footnote at
+   the bottom still carries it. */
+@media (max-width: 1000px) {
+  .article .prose .sidenote { display: none; }
+}
+
+.article .footnotes {
+  font-family: var(--sans);
+  font-size: var(--fs-prose);
+  max-width: 38em;   /* the prose measure, so the two align */
+  margin: 3.4em auto 0;
+}
+.article .footnotes ol {
+  list-style: none;
+  font-size: 0.82em;
+  line-height: 1.55;
+  opacity: 0.55;
+}
+/* A short rule rather than a full-width one — quieter under a long read */
+.article .footnotes ol::before {
+  content: '';
+  display: block;
+  width: 5em;
+  border-top: 1px solid currentColor;
+  margin-bottom: 1.15em;
+}
+.article .footnotes li { margin-bottom: 0.5em; }
+.article .footnotes .num { margin-right: 0.5em; }
+
+/* Section break — an em dash on its own line, set flush left like the text.
+   Sits a little clear of the paragraph gap so it reads as a pause, without
+   opening a hole in the page. (The margin collapses with the paragraph's, so
+   this number is the whole gap.) */
+.article .prose hr {
+  border: 0;
+  height: auto;
+  overflow: visible;
+  margin: 2.2em 0;
+}
+.article .prose hr::before {
+  content: '—';
+  display: block;
+  opacity: 0.75;
+}
+
+/* ── Dinner detail ──
+   Template for a single dinner party writeup, linked from a menu on
+   cooking.html. The drawn menu sits beside its reflections; both columns
+   are read top to bottom, so unlike .article there's no measure to hold —
+   the constraint here is the menu image, wide enough for the labels in the
+   drawing to stay legible. */
+.dinner h1 {
+  /* A phrase rather than a single word, so it steps down like a piece's
+     title does — the section-page size reads oversized here. */
+  font-size: var(--fs-title-sm);
+  text-align: center;
+  margin-bottom: 0.9em;
+}
+
+.dinner-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 460px) 1fr;
+  gap: clamp(40px, 6vw, 100px);
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.dinner-grid > section > h2 {
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  font-style: normal;
+  margin-bottom: 22px;
+}
+
+.dinner-menu img {
+  display: block;
+  width: 100%;
+  border: 1.2px solid var(--dark);
+}
+
+/* The sans belongs to the reflections' own content, not the section as a
+   whole — set on .reflect-group rather than .dinner-reflections, so the
+   "reflections" heading stays in the page's serif like "menu" does instead
+   of inheriting the list's sans. */
+.reflect-group {
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  margin-bottom: 2em;
+}
+.reflect-group:last-child { margin-bottom: 0; }
+.reflect-label { margin-bottom: 0.6em; }
+
+.dinner-reflections ul { list-style: none; }
+.dinner-reflections li {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 0.35em;
+}
+.dinner-reflections li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  font-size: 0.7em;
+  top: 0.3em;
+}
+
+/* Below this the menu column would print its labels unreadably small next
+   to the reflections, so the two stack instead — menu first, since it's
+   what's being reflected on. */
+@media (max-width: 760px) {
+  .dinner-grid { grid-template-columns: 1fr; gap: 3em; }
+  .dinner-menu img { max-width: 380px; margin: 0 auto; }
+}
+
+/* ── Photo gallery ──
+   A masonry wall, not a row of matched cards — photos from a dinner come in
+   whatever crop they were shot in, and forcing them to a common height (the
+   way the menus on cooking.html are) would mean cropping every one to fit.
+   CSS columns lay them out in reading order, each keeping its own aspect
+   ratio, packed the way a corkboard is rather than a grid. */
+.dinner-photos {
+  margin-top: 4.5em;
+}
+.dinner-photos h2 {
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.photo-gallery {
+  columns: 2;
+  column-gap: 16px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.photo-gallery img {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  border: 1.2px solid var(--dark);
+  break-inside: avoid; /* a photo split across two columns reads as a bug */
+}
+
+@media (max-width: 560px) {
+  .photo-gallery { columns: 1; max-width: 420px; }
+}
+
+/* ── Back control ──
+   Drawn to the hamburger's own dimensions so the two top corners balance: the
+   same 4px padding around a 26 x 16 mark, the same 2px stroke as a bar, the
+   same full-strength ink. Sizing it as a small icon next to text left it
+   reading as an afterthought beside the much heavier bars. */
+.back {
+  position: absolute;
+  top: 38px;
+  left: 46px;
+  z-index: 60;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  color: var(--dark);
+  text-decoration: none;
+  cursor: pointer;
+}
+.back svg {
+  display: block;
+  width: 26px;
+  height: 16px;
+  overflow: visible;
+}
+/* Nudges toward where it's taking you. The viewBox maps 1:1 to pixels, so the
+   translate is in real pixels. */
+.back svg path {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.back:hover svg path,
+.back:focus-visible svg path { transform: translateX(-2.5px); }
+
+/* Pinned to the viewport, so a long read can be left at any point. Used on
+   piece pages, where it's the only way out. */
+.back.is-sticky { position: fixed; }
+
+/* Below ~720px the centred text column reaches back under the arrow (which
+   ends at x=76), so a pinned one would sit on top of the prose. Rounded up for
+   clearance; under this it scrolls away with the page instead. Recheck this
+   number whenever the measure above changes — a wider column crosses under the
+   arrow at a wider viewport. */
+@media (max-width: 740px) {
+  .back.is-sticky { position: absolute; }
+}
+
+/* `.is-wide` is for pages whose content is a grid running flush against the
+   page's own side padding (the dinner template), rather than a centred prose
+   measure with margin to spare. Clearing the arrow (which ends at x=80) needs
+   real margin on both sides, not just past its column's own left edge — with
+   the dinner grid's 1080px cap and the page's 40px padding, that only happens
+   once the viewport clears 1080 + 2×40 padding + 2×40 clearance = 1240px.
+   Below it, back scrolls away with the page instead of sitting over the
+   grid. Recheck this number if the grid's own max-width changes. */
+@media (max-width: 1240px) {
+  .back.is-wide.is-sticky { position: absolute; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back svg path { transition: none; }
+}
+
+/* ── Background blob layer ──
+   Fixed to the viewport so the colour drifts behind the page as it scrolls.
+   pointer-events: none all the way down — on these pages the blobs are
+   scenery, not targets, unlike the hero's. */
+.blob-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.blob-layer .bg-blob {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  /* Soft edges, but kept below the shape's own scale so the lobes and
+     concave curves stay legible instead of blurring back into a disc */
+  filter: blur(clamp(26px, 4vmin, 52px));
+  overflow: visible;
+  will-change: transform;
+}
+.blob-layer .bg-blob path { fill: currentColor; }

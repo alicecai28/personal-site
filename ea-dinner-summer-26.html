@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EA Dinner Summer &rsquo;26 — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- Back goes to the cooking index, not the home page, and stays pinned -->
+  <a class="back is-sticky is-wide" href="cooking.html" aria-label="Back to cooking">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <!-- No hamburger on a dinner detail: back to cooking is the only way onward -->
+
+  <main class="page dinner">
+    <h1>EA Dinner Summer &rsquo;26</h1>
+
+    <div class="dinner-grid">
+      <section class="dinner-menu">
+        <h2>menu</h2>
+        <img src="images/ea-dinner-summer-26.jpg"
+             alt="EA Dinner Summer 26, drawn in orange ink: an overhead view of a
+                  long table set with shared dishes and chopsticks, ringed by
+                  mismatched chairs. Family-style vegan Chinese food." />
+      </section>
+
+      <section class="dinner-reflections">
+        <h2>reflections</h2>
+
+        <div class="reflect-group">
+          <p class="reflect-label">skills gained</p>
+          <ul>
+            <li>acquiring niche asian groceries</li>
+            <li>unlocking many more tofu variations</li>
+            <li>cooking comfort chinese dishes</li>
+          </ul>
+        </div>
+
+        <div class="reflect-group">
+          <p class="reflect-label">lessons learned</p>
+          <ul>
+            <li>accept help when you need it, having someone level-headed and fresh during the last mad dash makes a big difference</li>
+            <li>portioning is extremely important, specifically developing a sense for number of ingredients and number of dishes for a certain number of guests</li>
+            <li>seek out generational knowledge (parents &amp; grandparents)</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="dinner-photos">
+      <h2>photos</h2>
+      <div class="photo-gallery">
+        <img src="images/ea-dinner-summer-26-photo-1.jpg"
+             alt="Overhead view of the table spread with the family-style vegan
+                  Chinese dishes: braised eggplant, tofu skin rolls, mapo tofu,
+                  garlic green beans, rice, and a braised mushroom and tofu pot,
+                  with EA Dinner Summer menu cards at each place." />
+        <img src="images/ea-dinner-summer-26-photo-2.jpg"
+             alt="Guests eating around the table, plates and glasses in front of
+                  them, dishes of food and a red bowl of black fungus in the
+                  centre." />
+        <img src="images/ea-dinner-summer-26-photo-3.jpg"
+             alt="The full group seated around the table, smiling at the camera,
+                  the spread of dishes laid out in the centre." />
+      </div>
+    </section>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script>
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.11, hy: 0.15, rate: 0.92,
+        w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
+      { color: 'var(--yellow)', opacity: 0.54, hx: 0.88, hy: 0.14, rate: 1.14,
+        w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
+      { color: 'var(--blue)',   opacity: 0.46, hx: 0.87, hy: 0.72, rate: 0.98,
+        w: 'clamp(275px, 51vmin, 550px)', h: 'clamp(250px, 46vmin, 500px)' },
+      { color: 'var(--purple)', opacity: 0.42, hx: 0.13, hy: 0.78, rate: 0.74,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+    ]);
+  </script>
+
+</body>
+</html>

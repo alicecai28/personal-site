@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    /* Everything behind the menu recedes: the blobs, their words, and the
+       heading all fade together so the options read clearly on top */
+    .float-unit,
+    .hero-content,
+    .bio {
+      transition: opacity 0.5s ease;
+    }
+    .menu-open .float-unit,
+    .menu-open .hero-content,
+    .menu-open .bio { opacity: 0.28; }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Float units: each blob + word travel together ── */
+    .float-unit {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Blob centered on unit origin.
+       The silhouette is an SVG path, not a rounded box. border-radius can only
+       round the corners of a rectangle, so every shape it produces is convex —
+       it cannot make the inward dents and pinched waists these blobs need.
+       A path built from radial points can.
+
+       preserveAspectRatio="none" lets the 0-100 path stretch to each element's
+       own width/height, so the per-blob proportions below still shape it. */
+    .float-unit .blob {
+      position: absolute;
+      /* Soft edges, but kept below the shape's own scale so the lobes and
+         concave curves stay legible instead of blurring back into a disc */
+      filter: blur(clamp(26px, 4vmin, 52px));
+      transform: translate(-50%, -50%);
+      overflow: visible;
+      will-change: transform;
+    }
+    .float-unit .blob path { fill: currentColor; }
+
+    .float-unit .blob-red {
+      width: clamp(305px, 58vmin, 627px); height: clamp(276px, 52vmin, 564px);
+      color: var(--red); opacity: 0.70;
+    }
+    .float-unit .blob-navy {
+      width: clamp(247px, 46vmin, 495px); height: clamp(236px, 44vmin, 477px);
+      color: var(--navy); opacity: 0.46;
+    }
+    .float-unit .blob-blue {
+      width: clamp(236px, 44vmin, 477px); height: clamp(259px, 48vmin, 523px);
+      color: var(--blue); opacity: 0.68;
+    }
+    .float-unit .blob-red2 {
+      width: clamp(265px, 49vmin, 541px); height: clamp(247px, 46vmin, 500px);
+      color: var(--red); opacity: 0.62;
+    }
+    /* Wide and flat, like the orange shape in the mockup */
+    .float-unit .blob-yellow {
+      width: clamp(328px, 62vmin, 690px); height: clamp(196px, 37vmin, 403px);
+      color: var(--yellow); opacity: 0.82;
+    }
+    .float-unit .blob-pink {
+      width: clamp(247px, 46vmin, 506px); height: clamp(227px, 43vmin, 460px);
+      color: var(--pink); opacity: 0.68;
+    }
+    .float-unit .blob-blue2 {
+      width: clamp(219px, 40vmin, 443px); height: clamp(201px, 38vmin, 403px);
+      color: var(--blue); opacity: 0.60;
+    }
+    .float-unit .blob-purple {
+      width: clamp(282px, 52vmin, 569px); height: clamp(297px, 55vmin, 610px);
+      color: var(--purple); opacity: 0.66;
+    }
+
+    /* Word centered on unit origin */
+    .float-unit .word {
+      position: absolute;
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(15px, 1.1vw + 9px, 24px);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Narrow screens: shrink the drifting words so the longer ones don't
+       run off the edge when their blob is near the side of the screen */
+    @media (max-width: 640px) {
+      .float-unit .word { font-size: 14px; }
+    }
+
+    /* Each word tinted to its own blob's colour. Split into a tint and a
+       resting alpha so hover can lift it to full opacity without restating
+       the colour; the resting alphas differ per hue for even legibility. */
+    .float-unit .word-red    { --tint: 209  74  56; --rest: 0.78; }
+    .float-unit .word-navy   { --tint:  24  71  98; --rest: 0.62; }
+    .float-unit .word-blue   { --tint: 119 152 190; --rest: 0.85; }
+    .float-unit .word-yellow { --tint: 197 138  20; --rest: 0.72; }
+    .float-unit .word-pink   { --tint: 224  97 136; --rest: 0.80; }
+    .float-unit .word-purple { --tint: 171 136 178; --rest: 0.88; }
+
+    .float-unit .word { color: rgb(var(--tint) / var(--rest)); }
+    /* Hovered word. Alpha alone is already spent — the resting colours run
+       up to full opacity — so the extra weight comes from pulling the tint
+       toward the ink colour, which is what actually reads as "less
+       transparent" for the paler hues. */
+    .float-unit.is-hot .word { color: rgb(var(--tint) / 1); }
+    @supports (color: color-mix(in srgb, red, blue)) {
+      .float-unit.is-hot .word {
+        color: color-mix(in srgb, rgb(var(--tint)) 68%, var(--dark));
+      }
+    }
+
+    /* ── Making blobs hoverable ──
+       The float-unit stays click-through so it never blocks the page, but the
+       crisp path inside opts back in. Note the hit area is the sharp shape,
+       slightly inside the soft blurred edge you see. */
+    .float-unit .blob path { pointer-events: auto; cursor: pointer; }
+
+    .float-unit .word {
+      transition: color 0.3s ease;
+      /* Never swallow a click meant for the blob underneath */
+      pointer-events: none;
+    }
+
+    /* The centred heading must not intercept clicks aimed at blobs drifting
+       behind it — only the scroll arrow inside it stays interactive. */
+    .hero-content { pointer-events: none; }
+    .scroll-cue   { pointer-events: auto; }
+
+    /* ── Hero heading — stays on top ── */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-size: clamp(44px, 7.6vw, 88px);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--dark);
+      letter-spacing: -0.01em;
+    }
+    .hero-content h1 em { font-style: italic; }
+
+    .hero-content p {
+      margin-top: 10px;
+      font-family: 'ITC Franklin Gothic LT', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+      font-size: clamp(16px, 2.3vw, 25px);
+      font-weight: 400;
+      color: var(--dark);
+      letter-spacing: 0.005em;
+    }
+
+    /* ── Scroll cue ──
+       Positioned absolutely rather than sitting in flow: the heading block is
+       vertically centred, so an in-flow arrow would push the text upward by
+       half of whatever gap it added. Out of flow, the arrow can sit as low as
+       we like and the heading stays exactly where it is. */
+    .scroll-cue {
+      position: absolute;
+      top: calc(100% + clamp(52px, 9vh, 96px));
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      color: rgba(35, 31, 28, 0.26);
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+    .scroll-cue svg {
+      width: clamp(26px, 3vw, 34px);
+      height: clamp(26px, 3vw, 34px);
+      display: block;
+    }
+    .scroll-cue:hover,
+    .scroll-cue:focus-visible {
+      color: rgba(35, 31, 28, 0.55);
+      /* Keep the centring translate — a bare translateY would drop the -50% */
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    /* Smooth glide down to the bio, but respect a reduced-motion preference */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-cue { transition: none; }
+    }
+
+    /* ── Bio section ── */
+    .bio {
+      background-color: var(--cream);
+      /* Generous breathing room above and below the bio */
+      padding: clamp(110px, 16vh, 200px) 24px clamp(120px, 18vh, 220px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bio-inner {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .bio-inner p {
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.72;
+      color: var(--dark);
+      margin-bottom: 26px;
+    }
+
+    .bio-inner a {
+      color: var(--dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-style: italic;
+    }
+    .bio-inner a:hover { opacity: 0.6; }
+
+    .contact {
+      margin-top: 46px;
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.72;
+      color: var(--dark);
+    }
+    .contact a {
+      color: var(--dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-style: italic;
+    }
+    .contact a:hover { opacity: 0.6; }
+
+    /* ── Social icons ── */
+    .socials {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 58px;
+    }
+    .socials a {
+      color: var(--dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .socials a:hover { opacity: 0.45; }
+    .socials svg { width: 27px; height: 27px; }
+
+    /* ── Opened thought ──
+       A full-viewport layer whose shape starts as an exact copy of the blob
+       that was clicked and inflates until it floods the screen. Driven from
+       JS rather than CSS keyframes because the start state is different every
+       time: it depends on where that blob happens to be. */
+    .thought {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      background: transparent;   /* the ground layer paints it instead */
+    }
+    .thought.is-active { display: block; }
+
+    .thought-shape {
+      position: absolute;
+      overflow: visible;
+      /* will-change is applied only while a morph runs, then cleared — left on
+         permanently it keeps a 5-megapixel filtered layer promoted at rest. */
+    }
+    .thought-shape path { fill: currentColor; }
+
+    .thought-content {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      opacity: 0;
+      /* Deliberately bottom-heavy: with the block auto-centred between these,
+         a larger bottom pad lifts the thought slightly above true centre,
+         which sits better optically than dead-centre. */
+      padding: clamp(56px, 9vh, 110px) 24px clamp(84px, 14vh, 165px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .thought-inner {
+      width: 100%;
+      max-width: 1080px;
+      /* Centres the thought in the viewport instead of hanging it from the
+         top. auto margins rather than justify-content:center because a
+         centred flex item whose content outgrows the container has its top
+         clipped and becomes unreachable — auto margins collapse instead and
+         let it scroll normally. */
+      margin-block: auto;
+    }
+
+    .thought-title {
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(38px, 6vw, 76px);
+      line-height: 1.06;
+      /* Carries the colour of the blob it opened from */
+      color: var(--thought-tint, var(--dark));
+      text-align: center;
+      /* Headroom for diagrams whose arcs sweep above their frame */
+      margin-bottom: clamp(38px, 7vh, 88px);
+    }
+
+    .thought-body p {
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.72;
+      color: var(--dark);
+      margin-bottom: 22px;
+    }
+
+    .thought-close {
+      position: fixed;
+      /* Sits in from the corner rather than jammed against it */
+      top: 46px;
+      right: 58px;
+      z-index: 2;
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 10px;
+      cursor: pointer;
+      color: var(--dark);
+      opacity: 0.72;
+      transform: scale(1);
+      transition: opacity 0.22s ease,
+                  transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* The button is focused programmatically when a thought opens, which is
+         what put a stock blue ring around it. Suppress the default outline but
+         keep a styled one for :focus-visible, so keyboard users still see
+         where they are. Also stop it being text-selected or tap-highlighted. */
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .thought-close::-moz-focus-inner { border: 0; }
+    /* No ring on focus — the jump to full opacity is the focus indicator.
+       A small spring on the scale gives it a bit of life without turning into
+       a spin; :active presses back in so a click feels tactile. */
+    .thought-close:hover,
+    .thought-close:focus-visible {
+      opacity: 1;
+      transform: scale(1.16);
+    }
+    .thought-close:active { transform: scale(0.94); transition-duration: 0.08s; }
+    .thought-close svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;   /* clicks always land on the button itself */
+    }
+
+    /* Lock the page behind while a thought is open */
+    body.thought-open { overflow: hidden; }
+
+    /* ── Mind-map ──
+       Nodes are placed as a percentage of the frame so they reflow with it;
+       the connectors are drawn by JS from the nodes' measured positions, so
+       the lines stay attached at any width instead of being hardcoded. */
+    .mindmap {
+      position: relative;
+      /* Breaks out past .thought-inner: the reference diagram runs nearly the
+         full page width, and boxing it to the prose column both crowds the
+         nodes and stretches every vertical gap. */
+      width: min(1320px, 94vw);
+      margin-left: 50%;
+      transform: translateX(-50%);
+      aspect-ratio: 1660 / 560;
+    }
+
+    .mm-lines {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .mm-lines path {
+      fill: none;
+      stroke: var(--thought-tint, currentColor);
+      stroke-width: 1.7;
+      stroke-linecap: round;
+    }
+        .mm-lines path.is-dotted { stroke-dasharray: 0.5 7; stroke-width: 2.2; }
+    /* Background flourishes: lighter than a connector so they read as texture */
+    .mm-lines path.mm-decor { stroke-width: 1.4; opacity: 0.8; }
+    .mm-lines path.mm-decor.is-dotted { stroke-width: 4; opacity: 1; }
+    /* ai safety's circle sits among connectors, so it carries their weight
+       rather than the heavier decorative one strategy's circle uses. */
+    #mm-aisafety .mm-lines path.mm-decor.is-dotted { stroke-width: 2.2; }
+    .mm-lines path.mm-wave { stroke-width: 2.8; opacity: 0.9; stroke-linecap: round; }
+    .mm-lines circle { fill: var(--thought-tint, currentColor); }
+
+    .mm-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Anchored by its left edge instead of its centre. Centre-anchoring makes
+       a label and a wider block beneath it splay apart, since their differing
+       widths push their left edges to different places — this pins them to a
+       shared margin. `left:` then means the left edge; `top:` still means the
+       vertical centre. */
+    .mm-node.is-left { transform: translate(0, -50%); }
+
+    .mm-major {
+      font-family: 'Libre Caslon Condensed', Georgia, serif;
+      font-size: clamp(18px, 2.10vw, 36px);
+      line-height: 1.1;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+    .mm-major.is-wrap { white-space: normal; width: max-content; }
+
+    .mm-sub, .mm-note, .mm-list {
+      font-family: 'ITC Franklin Gothic LT', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+      color: var(--dark);
+      line-height: 1.34;
+    }
+    /* Notes sit at ~0.59x the major labels in the reference */
+    .mm-sub  { font-size: clamp(11px, 1.24vw, 21px); white-space: nowrap; }
+    .mm-note { font-size: clamp(11px, 1.24vw, 21px); width: max-content; }
+    .mm-list { font-size: clamp(11px, 1.24vw, 21px); width: max-content; max-width: 15em; }
+
+    /* ── Reveal ──
+       Every mode animates the same two things: the nodes and the connector
+       paths. Only the timing and the property differ, so switching mode never
+       changes the layout. */
+    .mm-node, .mm-lines path, .mm-lines circle { will-change: opacity, transform, filter; }
+
+    .mindmap:not(.is-revealed) .mm-node,
+    .mindmap:not(.is-revealed) .mm-lines circle { opacity: 0; }
+
+    .mindmap .mm-node   { transition: opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1), filter .7s ease; }
+    .mindmap .mm-lines circle { transition: opacity .4s ease; }
+
+    /* trace — lines draw themselves outward from the centre.
+       Deliberately sets no transform: it used to restate translate(-50%,-50%)
+       here, which out-specified .mm-node.is-left and so force-centred the
+       left-anchored nodes for the whole reveal. They then slid sideways into
+       their real position the moment .is-revealed landed. Nothing needs to
+       hold the default transform — the settle offset below is already scoped
+       to its own mode. */
+
+    /* settle — everything drifts up into place, keeping its own anchoring */
+    .mindmap[data-reveal="settle"]:not(.is-revealed) .mm-node {
+      transform: translate(-50%, calc(-50% + 14px));
+    }
+    .mindmap[data-reveal="settle"]:not(.is-revealed) .mm-node.is-left {
+      transform: translate(0, calc(-50% + 14px));
+    }
+
+    /* focus — starts out of focus and sharpens, echoing the blurred blobs */
+    .mindmap[data-reveal="focus"]:not(.is-revealed) .mm-node { filter: blur(9px); }
+    .mindmap[data-reveal="focus"] .mm-node { filter: blur(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mindmap .mm-node { transition-duration: .01s; }
+    }
+
+    /* Narrow screens: a free-form diagram cannot survive a phone, so it
+       becomes an indented outline — still not prose, just linearised. */
+    @media (max-width: 760px) {
+      .mindmap { aspect-ratio: auto; display: flex; flex-direction: column; gap: 18px; }
+      .mindmap .mm-lines { display: none; }
+      .mm-node { position: static !important; transform: none !important;
+                 left: auto !important; top: auto !important;
+                 text-align: left !important; }
+      .mm-note, .mm-list { max-width: none; width: auto; padding-left: 16px;
+                           border-left: 1.5px solid var(--thought-tint, currentColor); }
+      .mm-major { white-space: normal; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hamburger nav -->
+  <nav class="nav" aria-label="Main">
+    <button class="nav-toggle" id="nav-toggle"
+            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- The duplicated word in each item is the hover underline; see the
+         .menu a .ul rule in site.css. aria-hidden keeps it from being read. -->
+    <ul class="menu" id="menu">
+      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
+      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
+      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
+      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+
+    <!-- Each float-unit: blob + its paired word travel together -->
+    <div class="float-unit" data-slug="progress-studies" data-title="progress studies">
+      <svg class="blob blob-red" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-red">progress studies</span>
+    </div>
+
+    <div class="float-unit" data-slug="ai-safety" data-title="ai safety">
+      <svg class="blob blob-navy" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-navy">ai safety</span>
+    </div>
+
+    <div class="float-unit" data-slug="feedback" data-title="feedback">
+      <svg class="blob blob-blue" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-blue">feedback</span>
+    </div>
+
+    <div class="float-unit" data-slug="absurdism" data-title="absurdism">
+      <svg class="blob blob-red2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-red">absurdism</span>
+    </div>
+
+    <div class="float-unit" data-slug="learning-pains" data-title="learning pains">
+      <svg class="blob blob-yellow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-yellow">learning pains</span>
+    </div>
+
+    <div class="float-unit" data-slug="love" data-title="love?">
+      <svg class="blob blob-pink" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-pink">love?</span>
+    </div>
+
+    <div class="float-unit" data-slug="good-questions" data-title="good questions">
+      <svg class="blob blob-blue2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-blue">good questions</span>
+    </div>
+
+    <div class="float-unit" data-slug="strategy" data-title="strategy">
+      <svg class="blob blob-purple" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+      <span class="word word-purple">strategy</span>
+    </div>
+
+    <!-- Main heading — stays centered, above blobs -->
+    <div class="hero-content">
+      <h1>Hi! I'm <em>Alice Cai</em>.</h1>
+      <p>I'm currently thinking about a lot of things.</p>
+
+      <!-- Scroll cue. A real anchor, so it also works by keyboard and
+           degrades to a plain jump if smooth scrolling is unavailable. -->
+      <a class="scroll-cue" href="#bio" aria-label="Scroll to bio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Bio -->
+  <section class="bio" id="bio">
+    <div class="bio-inner">
+      <p>
+        I'm a 3<sup>rd</sup> year at <em>UChicago</em> studying Business Economics and HIPS
+        (History &amp; Philosophy of Science). I do some <a href="writing.html">writing</a>,
+        <a href="reading.html">reading</a>, <a href="projects.html">projects</a>, &amp;&nbsp;<a href="cooking.html">cooking</a>.
+      </p>
+      <p>
+        In general, I want to develop and promote a more accurate understanding of the world.
+        Day to day, I enjoy talking to strangers, fresh cut flowers, and art museums.
+      </p>
+
+      <p class="contact">
+        I'm very happy to chat, feel free to <a href="mailto:aliceee.c4@gmail.com">email</a>
+        or <a href="https://calendly.com/aliceee-c4" target="_blank" rel="noopener noreferrer">schedule a 1-1</a>!
+      </p>
+
+      <!-- Social icons -->
+      <div class="socials">
+        <a href="https://www.linkedin.com/in/alice-cai-09b95b223/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10v-7a6 6 0 0 1 6-6z"/>
+            <rect x="2" y="9" width="4" height="12"/>
+            <circle cx="4" cy="4" r="2"/>
+          </svg>
+        </a>
+        <a href="https://substack.com/@alicejcai" target="_blank" rel="noopener noreferrer" aria-label="Substack">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opened thought. Shape and colour are set from whichever blob was clicked. -->
+  <div class="thought" id="thought" role="dialog" aria-modal="true" aria-labelledby="thought-title">
+    <svg class="thought-shape" id="thought-shape" viewBox="0 0 100 100"
+         preserveAspectRatio="none" aria-hidden="true"><path d="" /></svg>
+
+    <div class="thought-content" id="thought-content">
+      <button class="thought-close" id="thought-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+      <div class="thought-inner">
+        <h1 class="thought-title" id="thought-title"></h1>
+        <div class="thought-body" id="thought-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hero  = document.getElementById('hero');
+    const units = Array.from(hero.querySelectorAll('.float-unit'));
+
+    /* ── Motion model: fixed parametric paths ──────────────────────────────
+       Every blob's position is computed directly from the clock, not
+       simulated. That choice fixes the two problems with a force-based model:
+
+         · Nothing can stick in a corner, because there are no boundary
+           forces to fight. Earlier, two edge forces met at a corner and
+           cancelled a blob's heading, pinning it there.
+         · Spacing is guaranteed rather than corrected. Each blob orbits its
+           own anchor within a bounded radius, so neighbours can never drift
+           together in the first place.
+
+       To keep a fixed path from looking like a repeating loop, each axis sums
+       two sines whose frequency ratio is irrational. The result is
+       quasi-periodic: smooth and bounded, but it never retraces itself. */
+
+    // Anchors in 3 / 2 / 3 rows — a hexagonal-ish packing that spreads 8
+    // blobs evenly. Order matches the markup.
+    const PATHS = [
+      // hx    hy    rate  (relative speed)
+      { hx:0.19, hy:0.25, rate:0.95 },  // red     progress studies
+      { hx:0.50, hy:0.22, rate:1.25 },  // navy    ai safety
+      { hx:0.34, hy:0.50, rate:0.78 },  // blue    feedback
+      { hx:0.81, hy:0.25, rate:1.10 },  // red2    absurdism
+      { hx:0.50, hy:0.78, rate:0.86 },  // yellow  learning pains
+      { hx:0.19, hy:0.75, rate:1.32 },  // pink    love?
+      { hx:0.81, hy:0.77, rate:0.70 },  // blue2   good questions
+      { hx:0.66, hy:0.50, rate:1.02 },  // purple  strategy
+    ];
+
+    /* How close a blob's centre may ever come to an edge, as a fraction of the
+       smaller viewport side. */
+    const EDGE_MARGIN = 0.09;
+
+    /* Amplitude and frequency are independent knobs: the roam radii set how
+       far a blob ranges, while BASE_RATE sets only how fast it travels that
+       path. The radii used to be kept tight to stop blobs meeting — now that
+       they're allowed to pass behind one another, they can range much wider. */
+    const BASE_RATE = 0.170;  // rad/s — overall tempo
+    const RX = 0.070;         // horizontal roam, as a fraction of width
+    const RY = 0.095;         // vertical roam, as a fraction of height
+
+    /* A slow circular drift underneath the wander.
+
+       Summed sines stall: each axis' velocity passes through zero, and when
+       both do so together the blob momentarily stops dead. Scaling the whole
+       motion up doesn't fix that — it speeds up the stalls too. A circle is
+       the one closed path with genuinely constant speed, so adding one puts a
+       floor under how slow a blob can ever get, without disturbing the organic
+       wander laid over the top. */
+    const RC = 0.045;   // circle radius, as a fraction of the smaller viewport side
+    const WC = 0.11;    // rad/s — one lap every ~57s
+
+    /* The whole field sways gently as one. Every blob gets the same offset,
+       so this adds large-scale movement without changing any distance between
+       blobs. Kept small: it eats into every blob's edge clearance while adding
+       no variety, so the budget is better spent on the per-blob roam.
+       Declared here, above measure(), because resolveAnchors() needs it. */
+    /* Trimmed back deliberately. The sway eats into every blob's edge
+       clearance while adding no variety — it shifts all eight identically —
+       so spending less of the budget here leaves more for the per-blob roam,
+       which is what actually makes the motion interesting. */
+    const SWAY_X = 0.030, SWAY_Y = 0.025;
+
+    // The two sine weights sum to 1, so wander never exceeds RX / RY.
+    const A = 0.64, B = 0.36;
+
+    // Irrational-ish ratios: the path is dense rather than closed, so it
+    // never visibly repeats.
+    const K1 = 1.000, K2 = 1.618;   // x axis
+    const K3 = 0.874, K4 = 1.347;   // y axis
+
+    let W = 0, H = 0;
+    function measure() {
+      W = hero.offsetWidth;
+      H = hero.offsetHeight;
+      // Word size changes with the viewport (clamp + media query), so
+      // re-measure the labels whenever the hero does
+      for (const b of blobs) {
+        b.halfW = b.word.offsetWidth / 2;
+        b.halfH = b.word.offsetHeight / 2;
+      }
+      if (W > 0 && H > 0) resolveAnchors();
+    }
+
+    /* Pull each anchor inward by however far its own path could possibly
+       stray, so a turning point can never land on a screen edge.
+
+       This is what stops blobs loitering at the edge. A sine is at its
+       slowest exactly at its turning points, so wherever a path's extreme
+       happened to coincide with an edge, the blob would decelerate right
+       there and sit for many seconds. Keeping the extremes inboard means it
+       is always still travelling when it is near the edge.
+
+       Resolved from the live viewport rather than hardcoded, because the
+       stray budget is a far larger share of a narrow phone screen than of a
+       desktop — fixed fractions that are safe on a laptop push blobs into
+       the edges on mobile. */
+    function resolveAnchors() {
+      const m  = EDGE_MARGIN * Math.min(W, H);
+      const bx = (RX * W + RC * Math.min(W, H) + SWAY_X * W + m) / W;
+      const by = (RY * H + RC * Math.min(W, H) + SWAY_Y * H + m) / H;
+      const fit = (v, lo, hi) => (hi < lo ? 0.5 : Math.max(lo, Math.min(hi, v)));
+      for (const b of blobs) {
+        b.ax = fit(b.hx, bx, 1 - bx);
+        b.ay = fit(b.hy, by, 1 - by);
+      }
+    }
+
+    const blobs = units.map((el, i) => {
+      const p = PATHS[i];
+
+      /* Resting radii for the outline's control points.
+         Drawing each radius independently left neighbours too often at similar
+         distances, and an outline whose points all sit at a similar radius is
+         convex — no dents. So instead the radii are spread deliberately across
+         a wide range and then shuffled: every blob is guaranteed both deep and
+         shallow points, and it is the deep-next-to-shallow pairs that pull the
+         edge inward into concave waists. The shuffle keeps the arrangement
+         irregular rather than star-like. */
+      const n = 5 + Math.floor(Math.random() * 3);            // 5–7 points
+      // The width of this spread is what sets how concave the blob gets: the
+      // bigger the gap between a deep point and a shallow neighbour, the
+      // harder the edge is pulled inward between them.
+      const bases = Array.from({ length: n }, (_, k) => 22 + (21 * k) / (n - 1));
+      for (let k = n - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [bases[k], bases[j]] = [bases[j], bases[k]];
+      }
+
+      const blobEl = el.querySelector('.blob');
+
+      return {
+        el,
+        blob: blobEl,
+        /* Read once, up front. After the first hover we write opacity inline,
+           so computed style would return the lifted value from then on. */
+        baseOpacity: parseFloat(getComputedStyle(blobEl).opacity) || 0.7,
+        path: el.querySelector('.blob path'),
+        word: el.querySelector('.word'),
+        halfW: 0, halfH: 0,
+        hx: p.hx, hy: p.hy,
+        // Viewport-resolved anchor, filled in by resolveAnchors()
+        ax: p.hx, ay: p.hy,
+        w: BASE_RATE * p.rate,
+        // Independent phases so no two blobs sweep in step
+        p1: Math.random() * Math.PI * 2,
+        p2: Math.random() * Math.PI * 2,
+        p3: Math.random() * Math.PI * 2,
+        p4: Math.random() * Math.PI * 2,
+        // Where this blob sits on its circular drift, so they don't orbit in step
+        pc: Math.random() * Math.PI * 2,
+        /* ── Shape, deliberately independent of movement ──
+           The blob's silhouette knows nothing about where it is going. Tying
+           the two together meant every change of direction was also a change
+           of shape, so the faster a blob turned the more it appeared to
+           flinch. Each of the clocks below runs at its own rate, unrelated to
+           the path and to every other blob. */
+
+        // Stretch and squash, on two separate clocks so the blob is never
+        // uniformly scaled
+        sxRate: 0.09 + Math.random() * 0.08,
+        syRate: 0.09 + Math.random() * 0.08,
+        sxPh:   Math.random() * Math.PI * 2,
+        syPh:   Math.random() * Math.PI * 2,
+        sxAmt:  0.10 + Math.random() * 0.08,
+        syAmt:  0.10 + Math.random() * 0.08,
+
+        // A very slow turn of its own — roughly one revolution every 4–10
+        // minutes, so the lobes wander around the shape without ever reading
+        // as spin
+        rot0:    Math.random() * 360,
+        rotRate: (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.9),
+
+        /* Outline control points, spaced evenly around the centre. Each one
+           has its own resting radius, so the blob has a lopsided identity
+           rather than averaging out to a circle, and its own slow sine, so the
+           edge undulates. Where two neighbours sit at very different radii the
+           curve between them bends inward — that is where the concave dents
+           and pinched waists come from.
+
+           Point count varies per blob (5–7): fewer points means broader,
+           smoother lobes, which is what reads as an organic blob rather than
+           a wobbly circle. */
+        pts: bases.map(base => ({
+          base,                               // 24–41, spread and shuffled
+          amp:  4 + Math.random() * 5,        // ±4–9 — the undulation
+          rate: 0.10 + Math.random() * 0.14,  // rad/s → ~45–63s per cycle
+          ph:   Math.random() * Math.PI * 2,
+        })),
+        // Rotates the whole ring of points, so no two blobs share a layout
+        ptOffset: Math.random() * Math.PI * 2,
+        lastMorph: -1,
+        lastHot: -1,
+
+        /* Hover freeze. Position comes from a shared clock, so simply pausing
+           and resuming would make the blob jump to wherever the clock had
+           moved on to. Instead each blob keeps its own time offset: while
+           frozen it renders at a held timestamp, and on release the offset
+           absorbs the paused duration so it carries on from exactly where it
+           stopped. */
+        frozen: false,
+        heldT: 0,
+        tOffset: 0,
+        hot: 0,          // eased 0->1 hover weight, drives the lift
+      };
+    });
+
+    measure();
+    window.addEventListener('resize', measure);
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(hero);
+    // Labels are measured before the webfont settles, so re-measure after it loads
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+
+    /* Build the blob outline as a closed cubic-Bezier curve through the
+       control points.
+
+       The points are placed on a ring at their own radii, then joined with a
+       Catmull-Rom spline converted to Beziers. Catmull-Rom passes *through*
+       every point rather than being pulled toward it, so a point sitting at a
+       small radius genuinely tugs the edge inward and the curve goes concave
+       there — which is the whole reason for using a path over border-radius.
+       Tangents come from each point's neighbours, so the join stays smooth all
+       the way round the loop. */
+    /* How far the hover state pulls a blob toward a plain oval, and how much
+       it lifts opacity and scale. Shared so the live blob and the opening
+       overlay can be built from exactly the same numbers. */
+    const HOVER_OVAL = 1.0;
+    const HOVER_PULL = 0.78;
+    const HOVER_LIFT = 0.07;
+
+    /* The outline's control radii at a given time. `hot` blends every radius
+       toward their mean, which is what turns the irregular blob into a clean
+       oval on hover — at 1 all radii are equal, and an equal radius in a
+       non-square box draws an ellipse. */
+    function radiiFor(b, t, hot) {
+      const raw = b.pts.map(p =>
+        // Upper bound keeps the curve inside the 0-100 viewBox; lower bound
+        // stops a lobe pinching so deep the outline crosses itself
+        Math.max(14, Math.min(48, p.base + p.amp * Math.sin(t * p.rate + p.ph))));
+      if (!hot) return raw;
+      const mean = raw.reduce((a, v) => a + v, 0) / raw.length;
+      return raw.map(r => r + (mean - r) * hot);
+    }
+
+    // Closed Catmull-Rom through the radial points, emitted as cubic Beziers
+    function pathFromRadii(radii, offset) {
+      const N = radii.length, P = new Array(N);
+      for (let k = 0; k < N; k++) {
+        const a = offset + (k / N) * Math.PI * 2;
+        P[k] = [50 + Math.cos(a) * radii[k], 50 + Math.sin(a) * radii[k]];
+      }
+      let d = `M${P[0][0].toFixed(2)},${P[0][1].toFixed(2)}`;
+      for (let i = 0; i < N; i++) {
+        const p0 = P[(i - 1 + N) % N], p1 = P[i],
+              p2 = P[(i + 1) % N],     p3 = P[(i + 2) % N];
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += `C${c1x.toFixed(2)},${c1y.toFixed(2)} ` +
+             `${c2x.toFixed(2)},${c2y.toFixed(2)} ` +
+             `${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
+      }
+      return d + 'Z';
+    }
+
+    function blobPath(b, t, hot) {
+      return pathFromRadii(radiiFor(b, t, hot), b.ptOffset);
+    }
+
+    function positionAt(b, t) {
+      const swayX = SWAY_X * W * Math.sin(t * 0.021);
+      const swayY = SWAY_Y * H * Math.cos(t * 0.017);
+      // Constant-speed circular drift — the component that stops a blob from
+      // ever appearing to hold still
+      const rc = RC * Math.min(W, H);
+      const driftX = rc * Math.cos(WC * t + b.pc);
+      const driftY = rc * Math.sin(WC * t + b.pc);
+      return {
+        x: b.ax * W + driftX + RX * W * (A * Math.sin(b.w * K1 * t + b.p1) +
+                                         B * Math.sin(b.w * K2 * t + b.p2)) + swayX,
+        y: b.ay * H + driftY + RY * H * (A * Math.cos(b.w * K3 * t + b.p3) +
+                                         B * Math.sin(b.w * K4 * t + b.p4)) + swayY,
+      };
+    }
+
+    // The time this blob should be drawn at, accounting for any hover freeze
+    function timeFor(b, t) {
+      return b.frozen ? b.heldT : t - b.tOffset;
+    }
+
+    let prevR = null;
+    function render(t) {
+      if (W <= 0 || H <= 0) return;
+      const dtR = prevR === null ? 1/60 : Math.min(Math.max(t - prevR, 1/240), 0.1);
+      prevR = t;
+
+      for (const b of blobs) {
+        const te = timeFor(b, t);
+        const { x, y } = positionAt(b, te);
+
+        /* Ease the hover weight so the blob rounds off and relaxes rather
+           than snapping. Rate is per second, so it feels the same on a 120Hz
+           display as on 60Hz. */
+        const want = b.frozen ? 1 : 0;
+        b.hot += (want - b.hot) * Math.min(1, dtR * 7);
+        if (Math.abs(b.hot - want) < 0.001) b.hot = want;
+
+        b.el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+
+        /* Keep the label on screen. The blob itself is free to run past the
+           edge — that bleed is wanted — but its word would clip, so the word
+           slides relative to its blob only as far as it needs to. */
+        const padX = 12 + b.halfW, padY = 10 + b.halfH;
+        const cx = (W - padX) < padX ? W / 2 : Math.max(padX, Math.min(W - padX, x));
+        const cy = (H - padY) < padY ? H / 2 : Math.max(padY, Math.min(H - padY, y));
+        b.word.style.transform =
+          `translate(calc(-50% + ${(cx - x).toFixed(1)}px), calc(-50% + ${(cy - y).toFixed(1)}px))`;
+
+        /* Shape is driven purely by its own clocks — position is never
+           consulted. Stretch and squash run at unrelated rates so the blob is
+           never uniformly scaled, and the slow turn just walks the lobes
+           around the silhouette. */
+        /* Hovering pulls the blob most of the way to fully opaque. Driven by
+           the same eased weight as the scale, so it swells and fades back
+           together rather than snapping. */
+        b.blob.style.opacity =
+          (b.baseOpacity + (1 - b.baseOpacity) * HOVER_PULL * b.hot).toFixed(3);
+
+        const lift = 1 + HOVER_LIFT * b.hot;
+        const sx  = (1 + Math.sin(te * b.sxRate + b.sxPh) * b.sxAmt) * lift;
+        const sy  = (1 + Math.sin(te * b.syRate + b.syPh) * b.syAmt) * lift;
+        const deg = b.rot0 + te * b.rotRate;
+
+        b.blob.style.transform =
+          `translate(-50%, -50%) rotate(${deg.toFixed(2)}deg) ` +
+          `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+
+        /* Liquid outline. Repainting a large blurred element is costly, and
+           the morph is slow enough that refreshing it ~12x a second is
+           indistinguishable from every frame — position keeps updating at the
+           full frame rate, so motion stays smooth either way. */
+        /* Also redraw when the hover weight is mid-flight: while frozen the
+           timestamp is static, so a time-only check would freeze the outline
+           halfway through rounding into its oval. */
+        if (Math.abs(te - b.lastMorph) > 0.08 || Math.abs(b.hot - b.lastHot) > 0.004) {
+          b.lastMorph = te; b.lastHot = b.hot;
+          b.path.setAttribute('d', blobPath(b, te, b.hot * HOVER_OVAL));
+        }
+      }
+    }
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      render(now / 1000);
+    }
+
+    /* Paint the layout once, synchronously. Without this the blobs are all
+       stacked at 0,0 until the first animation frame arrives — and that frame
+       is deferred indefinitely in a background tab, so a page restored into
+       one would show every blob piled in the top-left corner. */
+    render(0);
+    // Re-render on resize too, so the layout is correct even while frames
+    // aren't being delivered
+    window.addEventListener('resize', () => render(performance.now() / 1000));
+
+    requestAnimationFrame(tick);
+
+    /* ── Mind-map engine ─────────────────────────────────────────────────
+       Connectors are computed from where the nodes actually land rather than
+       being written as fixed coordinates, so they stay attached as the frame
+       resizes and the text reflows.
+
+       Reveal mode is switchable so the options can be compared directly:
+       add ?reveal=trace | settle | focus to the URL. */
+    const REVEAL_MODE = (new URLSearchParams(location.search).get('reveal')) || 'trace';
+
+    /* An Archimedean spiral in the frame's own pixel space. Emitted as a
+       dense polyline rather than arcs: it only has to look like a hand-drawn
+       loop, and a polyline gives getTotalLength() something exact to measure
+       for the draw-on animation. */
+    function spiralPoints(cx, cy, rx, ry, turns, theta0, steps) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t  = i / steps;
+        const th = theta0 + t * turns * Math.PI * 2;
+        const k  = 1 - t;                    // radius shrinks toward the centre
+        pts.push([cx + rx * k * Math.cos(th), cy + ry * k * Math.sin(th)]);
+      }
+      return 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L');
+    }
+
+    function mountMindmap(frame, links, opts) {
+      opts = opts || {};
+      if (!frame) return null;
+      const svg = frame.querySelector('.mm-lines');
+      frame.dataset.reveal = REVEAL_MODE;
+
+      // Anchor point on a node's box, in frame-local pixels
+      function anchor(el, side) {
+        const f = frame.getBoundingClientRect(), r = el.getBoundingClientRect();
+        const x0 = r.left - f.left, y0 = r.top - f.top, w = r.width, h = r.height;
+        const pad = 7;   // stand off the text a little, as in the reference
+        switch (side) {
+          case 'left':        return [x0 - pad,        y0 + h / 2];
+          case 'right':       return [x0 + w + pad,    y0 + h / 2];
+          case 'top':         return [x0 + w / 2,      y0 - pad];
+          case 'bottom':      return [x0 + w / 2,      y0 + h + pad];
+          case 'topright':    return [x0 + w + pad*0.7, y0 - pad*0.4];
+          case 'bottomleft':  return [x0 - pad*0.7,     y0 + h + pad*0.4];
+          case 'topleft':     return [x0 - pad*0.7,     y0 - pad*0.4];
+          case 'bottomright': return [x0 + w + pad*0.7, y0 + h + pad*0.4];
+          default:            return [x0 + w / 2,      y0 + h / 2];
+        }
+      }
+
+      let paths = [], dots = [], decor = [], decorDots = [], decorMasks = [];
+      let maskSeq = 0;
+
+      function draw() {
+        const f = frame.getBoundingClientRect();
+        if (!f.width) return;
+        svg.setAttribute('width', f.width);
+        svg.setAttribute('height', f.height);
+        svg.innerHTML = '';
+        paths = []; dots = []; decor = []; decorDots = []; decorMasks = [];
+
+        /* Decorative shapes. They connect nothing structural, so they are
+           drawn first — behind the connectors — and kept out of the link list
+           the reveal walks. Geometry is expressed as fractions of the frame so
+           each shape rescales with the diagram. */
+        for (const spec of (opts.decor || [])) {
+          let d = null;
+
+          if (spec.type === 'spiral') {
+            d = spiralPoints(spec.cx * f.width, spec.cy * f.height,
+                             spec.rx * f.width, spec.ry * f.height,
+                             spec.turns, spec.theta0, 420);
+
+          } else if (spec.type === 'circle') {
+            // radius is a fraction of width, applied to both axes, so it stays
+            // a true circle rather than following the frame's aspect
+            const cx = spec.cx * f.width, cy = spec.cy * f.height, r = spec.r * f.width;
+            d = `M${cx - r},${cy}A${r},${r} 0 1 0 ${cx + r},${cy}` +
+                `A${r},${r} 0 1 0 ${cx - r},${cy}`;
+
+          } else if (spec.type === 'wave') {
+            const A = frame.querySelector('#' + spec.from);
+            const B = frame.querySelector('#' + spec.to);
+            if (A && B) {
+              const [x1, y1] = anchor(A, spec.fromSide);
+              const [x2, y2] = anchor(B, spec.toSide);
+              const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+              const nx = -dy / len, ny = dx / len;      // perpendicular
+              const amp = spec.amp * f.width, N = 260;
+              const pts = [];
+              for (let i = 0; i <= N; i++) {
+                const t = i / N;
+                // whole number of cycles, so it meets both ends on the centre line
+                const o = Math.sin(t * spec.waves * Math.PI * 2) * amp;
+                pts.push([x1 + dx * t + nx * o, y1 + dy * t + ny * o]);
+              }
+              d = 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' L');
+            }
+          }
+          if (!d) continue;
+
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', d);
+          p.classList.add('mm-decor');
+          if (spec.dotted) p.classList.add('is-dotted');
+          if (spec.type === 'wave') p.classList.add('mm-wave');
+          svg.appendChild(p);
+          decor.push(p);
+
+          /* A dotted shape cannot draw itself the usual way: the draw-on
+             animation works by writing stroke-dasharray, which is the very
+             property holding its dot pattern. So it is revealed through a mask
+             instead — a fat white stroke tracing the same path, whose own
+             dash-offset animates. The pattern stays untouched and the shape
+             still appears progressively. */
+          if (spec.dotted) {
+            let defs = svg.querySelector('defs');
+            if (!defs) {
+              defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+              svg.insertBefore(defs, svg.firstChild);
+            }
+            const id = 'mm-reveal-' + (++maskSeq);
+            const mask = document.createElementNS('http://www.w3.org/2000/svg', 'mask');
+            mask.setAttribute('id', id);
+            mask.setAttribute('maskUnits', 'userSpaceOnUse');
+            const mp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            mp.setAttribute('d', d);
+            /* These must be inline styles, not presentation attributes. The
+               mask's path is a descendant of .mm-lines, so the connector rule
+               (`stroke: var(--thought-tint); stroke-width: 1.7`) matches it —
+               and any CSS declaration outranks a presentation attribute. A
+               tinted mask means masking by that colour's luminance, which
+               washed the shape out to a pale grey. */
+            mp.style.fill = 'none';
+            mp.style.stroke = '#fff';
+            mp.style.strokeWidth = '16px';   // comfortably wider than the dots
+            mp.style.strokeLinecap = 'round';
+            mask.appendChild(mp);
+            defs.appendChild(mask);
+            p.setAttribute('mask', 'url(#' + id + ')');
+            decorMasks.push(mp);
+          }
+
+          if (spec.dots) {
+            for (const at of [0, p.getTotalLength()]) {
+              const q = p.getPointAtLength(at);
+              const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              c.setAttribute('cx', q.x); c.setAttribute('cy', q.y); c.setAttribute('r', 3.7);
+              svg.appendChild(c); decorDots.push(c);
+            }
+          }
+        }
+
+        /* An endpoint may be a node id or a bare {x, y} in frame fractions —
+           some connectors in the references stop in open space between the
+           labels rather than attaching to any one of them. */
+        const endpoint = (ref, side) => {
+          if (ref && typeof ref === 'object')
+            return [ref.x * f.width, ref.y * f.height];
+          const el = frame.querySelector('#' + ref);
+          return el ? anchor(el, side) : null;
+        };
+
+        for (const [fromId, fromSide, toId, toSide, dotted, bow] of links) {
+          const p1 = endpoint(fromId, fromSide), p2 = endpoint(toId, toSide);
+          if (!p1 || !p2) continue;
+          const [x1, y1] = p1, [x2, y2] = p2;
+
+          let d;
+          if (bow) {
+            // bow is a fraction of the frame's width, not a pixel count, so an
+            // arc keeps its curvature when the diagram is scaled
+            const bowPx = bow * f.width;
+            // Bow the curve out perpendicular to the chord, like the hand-drawn arcs
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+            d = `M${x1},${y1} Q${mx - (dy / len) * bowPx},${my + (dx / len) * bowPx} ${x2},${y2}`;
+          } else {
+            d = `M${x1},${y1} L${x2},${y2}`;
+          }
+
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', d);
+          if (dotted) p.classList.add('is-dotted');
+          svg.appendChild(p);
+          paths.push(p);
+
+          for (const [cx, cy] of [[x1, y1], [x2, y2]]) {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 3.7);
+            svg.appendChild(c); dots.push(c);
+          }
+        }
+        armLines();
+      }
+
+      /* Hide the strokes ready to be drawn. A dotted line can't use
+         dash-offset for this (its dashes are the pattern), so it's masked by
+         a pathLength-normalised dasharray instead. */
+      function armLines() {
+        if (frame.classList.contains('is-revealed')) return;
+        for (const p of decor) {
+          if (p.classList.contains('is-dotted')) continue;   // armed via its mask
+          const L = p.getTotalLength();
+          p.style.strokeDasharray = L;
+          p.style.strokeDashoffset = L;
+          p.style.transition = 'none';
+        }
+        for (const mp of decorMasks) {
+          const L = mp.getTotalLength();
+          mp.style.strokeDasharray = L;
+          mp.style.strokeDashoffset = L;
+          mp.style.transition = 'none';
+        }
+        for (const c of decorDots) c.style.opacity = 0;
+        for (const p of paths) {
+          if (p.classList.contains('is-dotted')) {
+            p.style.opacity = 0;
+            p.style.transition = 'opacity .5s ease';
+          } else {
+            const L = p.getTotalLength();
+            p.style.strokeDasharray = L;
+            p.style.strokeDashoffset = L;
+            p.style.transition = 'none';
+          }
+        }
+      }
+
+      const ro = new ResizeObserver(draw);
+      ro.observe(frame);
+      draw();
+
+      function play() {
+        const nodes = [...frame.querySelectorAll('.mm-node')];
+        const step = REVEAL_MODE === 'trace' ? 190 : 90;
+
+        /* The spiral starts immediately and takes its time — it is the
+           backdrop the rest of the thought settles onto, so it should already
+           be unwinding while the labels arrive. */
+        for (const p of decor) {
+          if (p.classList.contains('is-dotted')) continue;   // played via its mask
+          p.style.transition = 'stroke-dashoffset 2.6s cubic-bezier(.33,0,.2,1)';
+          p.style.strokeDashoffset = 0;
+        }
+        for (const mp of decorMasks) {
+          mp.style.transition = 'stroke-dashoffset 2.6s cubic-bezier(.33,0,.2,1)';
+          mp.style.strokeDashoffset = 0;
+        }
+        decorDots.forEach((c, i) =>
+          setTimeout(() => { c.style.opacity = 1; }, i % 2 === 0 ? 120 : 2400));
+
+        function strokeOn(i) {
+          const p = paths[i];
+          if (!p) return;
+          if (p.classList.contains('is-dotted')) {
+            p.style.opacity = 1;
+          } else {
+            p.style.transition = 'stroke-dashoffset .55s cubic-bezier(.4,0,.2,1)';
+            p.style.strokeDashoffset = 0;
+          }
+          if (dots[i * 2])     dots[i * 2].style.opacity = 1;
+          if (dots[i * 2 + 1]) dots[i * 2 + 1].style.opacity = 1;
+        }
+
+        if (REVEAL_MODE === 'trace') {
+          /* Trace: the thought draws itself outward. Nodes arrive in document
+             order, and each connector strokes on once *both* of its ends are
+             present — derived from the link list rather than hand-written, so
+             any thought's diagram reveals correctly without a bespoke script. */
+          const at = new Map(nodes.map((el, i) => [el.id, i]));
+          nodes.forEach((el, i) =>
+            setTimeout(() => { el.style.opacity = 1; }, i * step));
+
+          links.forEach(([fromId, , toId], i) => {
+            // a coordinate endpoint has no node to wait for
+            const fa = typeof fromId === 'object' ? 0 : (at.get(fromId) ?? 0);
+            const ta = typeof toId   === 'object' ? 0 : (at.get(toId)   ?? 0);
+            const ready = Math.max(fa, ta);
+            setTimeout(() => strokeOn(i), (ready + 1) * step);
+          });
+
+          setTimeout(() => frame.classList.add('is-revealed'),
+                     (nodes.length + 1) * step + 700);
+        } else {
+          /* settle / focus: everything arrives in a staggered cascade.
+             The resting state has to be written per node, not left to the
+             container class — that only flips once the whole sequence ends,
+             which would release every blur and offset simultaneously and
+             leave only the opacity actually staggered. */
+          nodes.forEach((el, i) => setTimeout(() => {
+            el.style.opacity = 1;
+            if (REVEAL_MODE === 'focus')  el.style.filter = 'blur(0px)';
+            if (REVEAL_MODE === 'settle')
+              el.style.transform = el.classList.contains('is-left')
+                ? 'translate(0, -50%)' : 'translate(-50%, -50%)';
+          }, i * step));
+          paths.forEach((p, i) => setTimeout(() => strokeOn(i), i * step + 180));
+          setTimeout(() => frame.classList.add('is-revealed'), nodes.length * step + 800);
+        }
+      }
+
+      return { play, destroy() { ro.disconnect(); } };
+    }
+
+    /* Content for each opened thought, keyed by the blob's data-slug.
+       Drop real copy in here — anything HTML is fine. */
+    const THOUGHTS = {
+      'progress-studies': {
+        /* Positions are the reference's own coordinates, expressed as a
+           fraction of the diagram box. Each node is centred on its point, so
+           the visible gap between two nodes depends on their heights — the
+           heading is two lines deep, which is why its centre sits well above
+           the sub-label while the gap between them reads as small. Line breaks
+           are explicit so the wrapping matches the reference rather than
+           depending on the measure. */
+        html: `
+          <div class="mindmap" id="mm-progress">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-wrap" id="n-hips"
+                 style="left:50.3%; top:12.5%; text-align:center;">history &amp; philosophy<br>of science</div>
+            <div class="mm-node mm-sub" id="n-hips-sub"
+                 style="left:54.8%; top:26.8%;">aka hips. major concentration?</div>
+
+            <div class="mm-node mm-major" id="n-reading"
+                 style="left:85.2%; top:28.9%;">reading list</div>
+            <div class="mm-node mm-list" id="n-reading-body"
+                 style="left:89%; top:67.1%;">global economic history by robert c. allen; a culture of
+                 growth by joel mokyr; the secret of our success by joseph henrich; stubborn
+                 attachments by tyler cowen; are ideas getting harder to find by nicholas bloom;
+                 order without design by alain bertaud; reasons and persons by derek parfit;
+                 no sense of place by joshua meyrowitz</div>
+
+            <div class="mm-node mm-major" id="n-web"
+                 style="left:22.7%; top:50.2%;">current web</div>
+
+            <div class="mm-node mm-note" id="n-foucault"
+                 style="left:15.8%; top:19.8%;">foucault. canguilhem.<br>marcuse. haraway.</div>
+            <div class="mm-node mm-note" id="n-media"
+                 style="left:10%; top:70.7%;">media stuff. marshall<br>mcluhan. neil postman.<br>joshua meyrowitz.</div>
+            <div class="mm-node mm-note" id="n-ada"
+                 style="left:31.1%; top:85%;">ada palmer.<br>renaissance. speed of<br>progress. books!</div>
+            <div class="mm-node mm-note" id="n-comp"
+                 style="left:49.2%; top:61.8%;">computation. darpa.<br>treasury o&amp;m. military-<br>industrial-academic<br>complex</div>
+          </div>`,
+
+        /* bow sign sets which way an arc bulges: positive swings the control
+           point to the left of the direction of travel, negative to the right. */
+        mount(root) { return mountMindmap(root.querySelector('#mm-progress'), [
+          // from,     side,       to,           side,        dotted, bow
+          ['n-web',    'topright', 'n-hips',     'bottomleft', false,   0],
+          ['n-hips',   'right',    'n-reading',  'left',       false,   0],
+          ['n-web',    'top',      'n-foucault', 'bottom',     true, -0.032],
+          /* Anchored to the note's top edge, not its top-right corner: that
+             corner sits almost directly beneath the "current web" anchor, so
+             the link came out near-vertical and the bow swung sideways rather
+             than arcing up and over as it does in the reference. */
+          ['n-web',    'left',     'n-media',    'top',        true,  0.032],
+          ['n-web',    'bottom',   'n-ada',      'top',        true, -0.024],
+          ['n-web',    'right',    'n-comp',     'left',       true,  0.027],
+        ]); }
+      },
+
+      'ai-safety': {
+        /* Four solid connectors on the right, two dotted arcs on the left, and
+           a dotted circle enclosing the bay cluster. */
+        html: `
+          <div class="mindmap" id="mm-aisafety" style="aspect-ratio: 1620 / 640;">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-bay"
+                 style="left:8%; top:26.7%;">the bay</div>
+            <div class="mm-node mm-note is-left" id="n-bay-sub"
+                 style="left:8.2%; top:40.6%;">constellation. lighthaven.<br>huel. homelessness. nap<br>rooms. insular circles.</div>
+
+            <div class="mm-node mm-major is-left" id="n-careers"
+                 style="left:46.4%; top:14.2%;">careers</div>
+            <div class="mm-node mm-note is-left" id="n-careers-sub"
+                 style="left:45.5%; top:28.1%;">&ldquo;technical.&rdquo; &ldquo;generalist.&rdquo;<br>status. dropping out.<br>anthropic. xlab.</div>
+
+            <div class="mm-node mm-major is-left" id="n-context"
+                 style="left:24.7%; top:67.8%;">context</div>
+            <div class="mm-node mm-note is-left" id="n-context-sub"
+                 style="left:25.9%; top:86.3%;">3b1b neural network course;<br>superintelligence by nick<br>bostrom; empire of ai by karen<br>hao; dwarkesh (carl shulman);<br>metr; epoch</div>
+
+            <div class="mm-node mm-major is-left" id="n-longtermism"
+                 style="left:56.2%; top:74.8%;">longtermism</div>
+            <div class="mm-node mm-note is-left" id="n-longtermism-sub"
+                 style="left:60%; top:91%;">taking ideas seriously. the case for<br>longtermism. moral circles.<br>speculation. uncertainty. cause prio.<br>effective altruism.</div>
+
+            <div class="mm-node mm-major is-wrap" id="n-taking"
+                 style="left:86.6%; top:45%; text-align:center;">taking ideas<br>seriously</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-aisafety'), [
+          // from,               side,          to,                  side,         dotted, bow
+          ['n-bay',             'topright',    'n-careers',         'left',        true,  -0.102],
+          ['n-bay-sub',         'bottom',      'n-context-sub',     'left',        true,   0.056],
+          ['n-context',         'topright',    'n-careers-sub',     'bottomleft',  false,  0],
+          ['n-careers-sub',     'bottom',      'n-longtermism',     'top',         false,  0],
+          ['n-careers-sub',     'right',       'n-taking',          'topleft',     false,  0],
+          ['n-longtermism',     'right',       'n-taking',          'bottomleft',  false,  0],
+        ], {
+          decor: [{ type: 'circle', dotted: true, cx: 0.158, cy: 0.328, r: 0.117 }]
+        }); }
+      },
+      'feedback': {
+        /* Deeper frame than the others: the dotted arc reaches well above the
+           labels and the spiral drops well below them. */
+        html: `
+          <div class="mindmap" id="mm-feedback" style="aspect-ratio: 1700 / 720;">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-compliments"
+                 style="left:6.4%; top:23.8%;">compliments</div>
+            <div class="mm-node mm-note is-left" id="n-compliments-sub"
+                 style="left:9.7%; top:38.9%;">80,000 hours podcast<br>ep #100. saying thank<br>you. words of<br>affirmation.</div>
+
+            <div class="mm-node mm-major is-left" id="n-deference"
+                 style="left:34.3%; top:17.4%;">deference</div>
+            <div class="mm-node mm-note is-left" id="n-deference-sub"
+                 style="left:36.6%; top:32.5%;">self-perception vs<br>outside perception.<br>experts. opinions.<br>expert opinions?</div>
+
+            <div class="mm-node mm-major is-left" id="n-writing"
+                 style="left:17.6%; top:59%;">writing/thoughts</div>
+            <div class="mm-node mm-note is-left" id="n-writing-sub"
+                 style="left:22.6%; top:74.1%;">being cringe. unabashedly cringe.<br>always aim to write more. i probably<br>have thoughts/takes. get feedback<br>and comments on my writing!</div>
+
+            <div class="mm-node mm-major is-wrap" id="n-loops"
+                 style="left:66.3%; top:49%; text-align:center;">tight<br>feedback<br>loops</div>
+            <div class="mm-node mm-note is-left" id="n-loops-sub"
+                 style="left:57.1%; top:72.2%;">get better quickly,<br>straightforwardly. fuzzy goals vs<br>specific metrics. get better at<br>getting better. invent when they<br>don&rsquo;t exist? when to use?</div>
+
+            <div class="mm-node mm-major is-left" id="n-environment"
+                 style="left:80.9%; top:32.6%;">environment</div>
+            <div class="mm-node mm-note is-left" id="n-environment-sub"
+                 style="left:83.4%; top:52%;">constructing vs selecting<br>environments. norms.<br>status and incentives.<br>geography. cities and<br>ambition. the foothills of<br>bay area house party.</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-feedback'), [
+          // from,                side,          to,               side,        dotted, bow
+          ['n-compliments',      'right',       'n-deference',    'left',       false,  0],
+          ['n-compliments-sub',  'bottomright', 'n-writing',      'top',        false,  0],
+          ['n-deference-sub',    'bottom',      'n-writing',      'topright',   false,  0],
+          /* Stops in open space between the three left-hand groups rather
+             than attaching to deference, as in the reference. */
+          [{ x: 0.297, y: 0.326 }, null,        'n-loops',        'left',       true,   0.153],
+          // and up over the top toward environment
+          ['n-loops',            'top',         'n-environment',  'top',        true,  -0.221],
+        ], {
+          // loose coil around the tight-feedback-loops cluster
+          /* Radii back to the reference's own proportions, and the coil now
+             starts just off the "tight feedback loops" label. */
+          decor: [{ type: 'spiral', dots: true, cx: 0.659, cy: 0.697,
+                    rx: 0.194, ry: 0.274, turns: -2.0, theta0: 4.42 }]
+        }); }
+      },
+      'absurdism': {
+        /* Same conventions as progress studies: positions transcribed from the
+           reference as fractions of the diagram box, explicit line breaks so
+           the wrapping matches, and every node centred on its point. Unlike
+           that page, all six connectors here are straight — no bowed arcs. */
+        html: `
+          <div class="mindmap" id="mm-absurdism">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major" id="n-stranger"
+                 style="left:15.4%; top:15.7%;">the stranger</div>
+            <div class="mm-node mm-note" id="n-stranger-sub"
+                 style="left:15.3%; top:29.8%;">should reread. sun and<br>sweat and the beach.<br>emotional scripts.</div>
+
+            <div class="mm-node mm-major is-wrap" id="n-passion"
+                 style="left:51.5%; top:28.6%; text-align:center;">the passion<br>according to g.h.</div>
+            <div class="mm-node mm-sub" id="n-passion-sub"
+                 style="left:53.3%; top:43.8%;">tbr. cockroach?</div>
+
+            <div class="mm-node mm-major" id="n-forms"
+                 style="left:83.4%; top:7.1%;">forms of meaning</div>
+            <div class="mm-node mm-note" id="n-forms-sub"
+                 style="left:81.6%; top:18.2%;">what do i do with my<br>life, essentially.</div>
+
+            <div class="mm-node mm-major is-wrap" id="n-journey"
+                 style="left:35.8%; top:66.1%; text-align:center;">journey to the<br>end of the night</div>
+            <div class="mm-node mm-note" id="n-journey-sub"
+                 style="left:41%; top:86.1%;">currently reading. from<br>city lights. strange.<br>bitter and angry.</div>
+
+            <div class="mm-node mm-major" id="n-camus"
+                 style="left:76.9%; top:60.9%;">more camus?</div>
+            <div class="mm-node mm-note" id="n-camus-sub"
+                 style="left:75.1%; top:73.8%;">the plague, the fall, the<br>myth of sisyphus.</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-absurdism'), [
+          // from,          side,     to,           side,   dotted, bow
+          ['n-stranger',   'right',  'n-forms',    'left',   false, 0],
+          ['n-stranger',   'right',  'n-passion',  'left',   false, 0],
+          ['n-stranger',   'right',  'n-journey',  'top',    false, 0],
+          ['n-passion',    'right',  'n-forms',    'left',   false, 0],
+          // this one leaves from the note, not the label above it
+          ['n-forms-sub',  'bottom', 'n-camus',    'top',    false, 0],
+          ['n-journey',    'right',  'n-camus',    'left',   false, 0],
+        ]); }
+      },
+      'learning-pains': {
+        /* Taller frame than the other thoughts — this reference carries a long
+           pull-quote, so its diagram box is deeper. The right-hand column is
+           left-anchored: its label, note and quote all share one margin in the
+           reference, which centre-anchoring cannot reproduce. */
+        html: `
+          <div class="mindmap" id="mm-learning" style="aspect-ratio: 1660 / 615;">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-media"
+                 style="left:6.9%; top:21.3%;">types of media</div>
+            <div class="mm-node mm-note is-left" id="n-media-sub"
+                 style="left:7.8%; top:38.5%;">actual slop, fact<br>accumulation,<br>generative.</div>
+
+            <div class="mm-node mm-major is-left" id="n-uni"
+                 style="left:44%; top:14.3%;">unicontext</div>
+            <div class="mm-node mm-note is-left" id="n-uni-sub"
+                 style="left:44.5%; top:29.2%;">plain english. identity<br>vs character. hate.</div>
+
+            <div class="mm-node mm-major is-left" id="n-taste"
+                 style="left:65.2%; top:38%;">taste before skill</div>
+            <div class="mm-node mm-note is-left" id="n-taste-sub"
+                 style="left:65.5%; top:52.7%;">&ldquo;stealing&rdquo; other writers&rsquo; words.<br>dunning-kruger effect. on sincerity.</div>
+            <div class="mm-node mm-note is-left" id="n-quote"
+                 style="left:65.5%; top:87.1%;">&ldquo;Studying, or should I say procrastinating, for my<br>finals right now, I can&rsquo;t help but analyze the<br>process of being right in the middle, in the<br>incomparably tactile and timeless moment where<br>ideas and concepts are not completely new and<br>beautifully intangible, concrete the way oobleck<br>is a non-Newtonian fluid&mdash;at one moment solid,<br>another dissolving through your fingers in a mess<br>of goop.&ldquo;</div>
+
+            <div class="mm-node mm-major is-left" id="n-guides"
+                 style="left:25.3%; top:66.3%;">my epistemic guides</div>
+            <div class="mm-node mm-note is-left" id="n-guides-sub"
+                 style="left:25.2%; top:81.2%;">no effort is wasted, hankschannel.<br>grant sanderson with luba yudasina.</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-learning'), [], {
+          // Winds clockwise from the upper left inward, behind the labels
+          decor: [{ type: 'spiral', dots: true,
+                    cx: 0.455, cy: 0.472, rx: 0.315, ry: 0.447,
+                    turns: 2.4, theta0: 3.56 }]
+        }); }
+      },
+
+      'love': {
+        /* Three solid connectors chaining left to right across the diagram;
+           no decorative shapes on this one. */
+        html: `
+          <div class="mindmap" id="mm-love" style="aspect-ratio: 1660 / 600;">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-woman"
+                 style="left:4.7%; top:50.7%;">being a woman</div>
+            <div class="mm-node mm-note is-left" id="n-woman-sub"
+                 style="left:11.3%; top:65.9%;">simone de beauvoir. susan sontag.<br>effective altruism demographics. the<br>girls&rsquo; guide to hunting and fishing.</div>
+
+            <div class="mm-node mm-major is-left" id="n-econ"
+                 style="left:30.1%; top:10%;">economics</div>
+            <div class="mm-node mm-note is-left" id="n-econ-sub"
+                 style="left:33.1%; top:27.7%;">arbitrage. comparative<br>advantage. opportunity cost of<br>time. scarcity in a post-scarcity<br>world. matching problems.</div>
+
+            <div class="mm-node mm-major is-left" id="n-fertility"
+                 style="left:50.5%; top:71.7%;">fertility crisis</div>
+            <div class="mm-node mm-note is-left" id="n-fertility-sub"
+                 style="left:53.6%; top:89.4%;">no babies!! need more<br>babies? morally more babies?<br>why less babies?<br>motherhood. the abandoners.</div>
+
+            <div class="mm-node mm-major is-wrap is-left" id="n-friction"
+                 style="left:78.6%; top:29.3%;">friction and<br>awkwardness</div>
+            <div class="mm-node mm-note is-left" id="n-friction-sub"
+                 style="left:82.2%; top:50.5%;">friend (product). cultural<br>expectations. hinge. texting.<br>bars. plausible deniability.<br>frictionmaxxing?</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-love'), [
+          // from,            side,          to,              side,         dotted, bow
+          ['n-woman',        'top',         'n-econ-sub',    'left',        false, 0],
+          ['n-econ-sub',     'bottomright', 'n-fertility',   'top',         false, 0],
+          ['n-fertility',    'topright',    'n-friction',    'bottomleft',  false, 0],
+        ]); }
+      },
+      'good-questions': {
+        /* Left-anchored throughout, so each label and the note beneath it hang
+           off a shared margin. Two of the notes ("unlocking dormant thoughts"
+           and "breaking social scripts") are free-floating in the reference —
+           they carry no label of their own but are still link endpoints. */
+        html: `
+          <div class="mindmap" id="mm-questions" style="aspect-ratio: 1660 / 590;">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-process"
+                 style="left:9.5%; top:18%;">process</div>
+            <div class="mm-node mm-note is-left" id="n-process-sub"
+                 style="left:9.9%; top:38.5%;">framework to evaluate<br>personal goals, context<br>of other person, and<br>prep for questions</div>
+
+            <div class="mm-node mm-major is-left" id="n-models"
+                 style="left:36.1%; top:10%;">models</div>
+            <div class="mm-node mm-note is-left" id="n-models-sub"
+                 style="left:37.5%; top:27.9%;">tyler cowen vs steve<br>levitt. graham norton.<br>michael barbaro.</div>
+
+            <div class="mm-node mm-note is-left" id="n-breaking"
+                 style="left:61.4%; top:28.8%;">breaking social scripts. ask<br>specifics. know the person? be<br>curious. shared context.</div>
+
+            <div class="mm-node mm-note is-left" id="n-unlocking"
+                 style="left:44.9%; top:55.8%;">unlocking dormant<br>thoughts. drawing relevant<br>and actionable knowledge.<br>identifying cruxes.</div>
+
+            <div class="mm-node mm-major is-wrap" id="n-better"
+                 style="left:86.6%; top:71.7%; text-align:center;">better<br>conversations,<br>unlock more<br>insights?</div>
+
+            <div class="mm-node mm-major is-left" id="n-question"
+                 style="left:23.4%; top:82.2%;">what is a question??</div>
+            <div class="mm-node mm-note is-left" id="n-question-sub"
+                 style="left:24.1%; top:93%;">super meta stuff.</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-questions'), [
+          // from,           side,     to,             side,  dotted, bow
+          ['n-process-sub', 'right',  'n-unlocking',  'left',  false,  0],
+          ['n-unlocking',   'top',    'n-breaking',   'left',  false,  0],
+          ['n-breaking',    'right',  'n-better',     'top',   false,  0],
+          // the long sweep over the top of the diagram
+          ['n-models',      'right',  'n-better',     'top',   true,  -0.320],
+          ['n-models-sub',  'left',   'n-question',   'top',   true,   0.048],
+          ['n-process-sub', 'bottom', 'n-question',   'left',  true,   0.048],
+        ]); }
+      },
+      'strategy': {
+        /* Two decorative shapes and no structural connectors: a dotted circle
+           behind everything, and a wave spanning the two outer labels. */
+        html: `
+          <div class="mindmap" id="mm-strategy">
+            <svg class="mm-lines" aria-hidden="true"></svg>
+
+            <div class="mm-node mm-major is-left" id="n-scoping"
+                 style="left:1.3%; top:49.3%;">scoping the unscoped</div>
+            <div class="mm-node mm-note is-left" id="n-scoping-sub"
+                 style="left:8.9%; top:71%;">specific from general.<br>mental patience. taste.<br>good arguments, good<br>counterarguments.<br>buildable skill.</div>
+
+            <div class="mm-node mm-major is-left" id="n-generalist"
+                 style="left:48.9%; top:20%;">generalist</div>
+            <div class="mm-node mm-note is-left" id="n-generalist-sub"
+                 style="left:54%; top:33.6%;">dropped balls. ops. events.<br>talent gaps. money (funding).</div>
+
+            <div class="mm-node mm-major is-left" id="n-management"
+                 style="left:38.7%; top:71.4%;">management</div>
+            <div class="mm-node mm-note is-left" id="n-management-sub"
+                 style="left:42.7%; top:85%;">good managers are good.<br>upskilling. challenging. mentoring.</div>
+
+            <div class="mm-node mm-major is-left" id="n-theory"
+                 style="left:75.8%; top:49.3%;">theory of change</div>
+            <div class="mm-node mm-note is-left" id="n-theory-sub"
+                 style="left:79.1%; top:68.3%;">clarity. direction. absolute<br>basic, should not do anything<br>without one. &ldquo;why do?&rdquo; impact<br>cause and effect.</div>
+          </div>`,
+
+        mount(root) { return mountMindmap(root.querySelector('#mm-strategy'), [], {
+          decor: [
+            { type: 'circle', dotted: true, cx: 0.486, cy: 0.50, r: 0.160 },
+            { type: 'wave', dots: true, from: 'n-scoping', fromSide: 'right',
+              to: 'n-theory', toSide: 'left', waves: 5, amp: 0.025 },
+          ]
+        }); }
+      },
+    };
+
+    /* ── Hovering a blob, and opening it ─────────────────────────────────── */
+    (() => {
+      const layer   = document.getElementById('thought');
+      const shape   = document.getElementById('thought-shape');
+      const shapeP  = shape.querySelector('path');
+      const content = document.getElementById('thought-content');
+      const titleEl = document.getElementById('thought-title');
+      const bodyEl  = document.getElementById('thought-body');
+      const closeBtn= document.getElementById('thought-close');
+
+      const bySlug = new Map(blobs.map(b => [b.el.dataset.slug, b]));
+      let open = null;      // the blob currently opened, if any
+      let busy = false;     // an open/close animation is running
+      let mounted = null;   // teardown/reveal handle for the open thought
+
+      /* What recedes while a thought is open.
+
+         There used to be a cream sheet fading in over the top, which meant two
+         translucent layers stacked on the hero — the sheet and the thinning
+         shape — and between them the hero showed through as a murky wash. The
+         page already sits on cream everywhere (body, hero and bio all share
+         it), so no sheet is needed: fading the *contents* leaves a clean cream
+         field with nothing to bleed through. */
+      const backdrop = [document.querySelector('.nav'), hero, document.querySelector('.bio')]
+        .filter(Boolean);
+
+      const now = () => performance.now() / 1000;
+
+      function freeze(b) {
+        if (b.frozen) return;
+        b.heldT = now() - b.tOffset;   // remember where it was
+        b.lastMorph = -Infinity;       // force one redraw exactly at heldT, so
+                                       // the overlay can copy it precisely
+        b.frozen = true;
+        b.el.classList.add('is-hot');
+      }
+      function release(b) {
+        if (!b.frozen) return;
+        // Absorb the paused span so the path continues from where it stopped
+        b.tOffset = now() - b.heldT;
+        b.frozen = false;
+        b.el.classList.remove('is-hot');
+      }
+
+      for (const b of blobs) {
+        const hit = b.path;
+        hit.addEventListener('pointerenter', () => { if (!open && !busy) freeze(b); });
+        hit.addEventListener('pointerleave', () => { if (!open && !busy) release(b); });
+        hit.addEventListener('click', e => { e.preventDefault(); openThought(b, true); });
+      }
+
+      // Touch has no hover, so make the words legible there from the outset
+      if (matchMedia('(hover: none)').matches) {
+        document.body.classList.add('touch');
+      }
+
+      const easeInOut = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+      const lerp = (a, z, p) => a + (z - a) * p;
+
+      /* Inflate the blob's own outline until it floods the screen. Radii are
+         captured live at click time, so the page grows out of exactly the
+         shape that was on screen — that continuity is the whole effect. */
+      /* The blob's exact on-screen state for a given hover weight. Used for
+         both ends of the morph, so the overlay can start as a pixel copy of
+         what was there and finish as a pixel copy of what will be there. */
+      function blobState(b, hotVal) {
+        const te = b.heldT;
+        const cs = getComputedStyle(b.blob);
+        const w  = parseFloat(cs.width), h = parseFloat(cs.height);
+        const c  = positionAt(b, te);
+        const lift = 1 + HOVER_LIFT * hotVal;
+
+        /* positionAt returns hero-space coordinates, but the overlay is
+           position:fixed and so lays out in viewport space. With the page
+           scrolled these are not the same origin — scrolled 110px, a blob's
+           own coordinate sits 110px below where it actually appears — and the
+           expansion would start from the wrong place. Offsetting by the hero's
+           live rect converts one space to the other. */
+        const hr = hero.getBoundingClientRect();
+
+        return {
+          rect: { left: hr.left + c.x - w / 2, top: hr.top + c.y - h / 2,
+                  width: w, height: h },
+          sx:  (1 + Math.sin(te * b.sxRate + b.sxPh) * b.sxAmt) * lift,
+          sy:  (1 + Math.sin(te * b.syRate + b.syPh) * b.syAmt) * lift,
+          deg: b.rot0 + te * b.rotRate,
+          radii: radiiFor(b, te, hotVal * HOVER_OVAL),
+          opacity: b.baseOpacity + (1 - b.baseOpacity) * HOVER_PULL * hotVal,
+          blur: parseFloat(cs.filter.match(/[\d.]+/)?.[0] || 34),
+          colour: cs.color,
+        };
+      }
+
+      /* Single-phase morph between the blob and the full page.
+
+         There is no collapse step any more — hovering already rounded the
+         blob into its oval, so the click has nothing left to smooth out and
+         can go straight to expanding.
+
+         The two directions do not share an endpoint. Opening starts from the
+         hovered state (oval, lifted opacity). Closing ends at the *resting*
+         state — real outline, resting opacity — so the page lands directly on
+         the blob as it will actually look, instead of settling on a bright
+         oval and then visibly relaxing twice.
+
+         The angle is held throughout: an oval at 40deg is still an oval, and
+         animating it to zero read as a spin. */
+      function runMorph(b, dir, done) {
+        const R_OPEN = 88;
+        // Square clearing the viewport diagonal, so a tilted shape still
+        // covers the corners
+        const COVER = Math.hypot(innerWidth, innerHeight) * 1.25;
+        const DUR = dir > 0 ? 780 : 620;
+
+        // Opening leaves the hovered blob; closing arrives at the resting one
+        const edge = blobState(b, dir > 0 ? b.hot : 0);
+
+        shape.style.color = edge.colour;
+        shape.style.transformOrigin = '50% 50%';
+        shape.style.willChange = 'transform, opacity, filter';
+        /* Suppress the backdrop's own opacity transition for the duration.
+           .bio carries transition:opacity .5s for the menu dimming, and with
+           that live every per-frame write here would be smeared half a second
+           behind the morph. */
+        for (const el of backdrop) el.style.transition = 'none';
+        layer.classList.add('is-active');
+        b.blob.style.visibility = 'hidden';        // the overlay is the blob now
+
+        const t0 = performance.now();
+        (function step(nowMs) {
+          const raw = Math.min(1, (nowMs - t0) / DUR);
+          const p   = easeInOut(dir > 0 ? raw : 1 - raw);   // 0 = blob, 1 = page
+
+          shapeP.setAttribute('d',
+            pathFromRadii(edge.radii.map(r => lerp(r, R_OPEN, p)), b.ptOffset));
+
+          shape.style.transform =
+            `rotate(${edge.deg.toFixed(2)}deg) ` +
+            `scale(${lerp(edge.sx, 1, p).toFixed(3)}, ${lerp(edge.sy, 1, p).toFixed(3)})`;
+
+          shape.style.left   = lerp(edge.rect.left,   (innerWidth  - COVER) / 2, p) + 'px';
+          shape.style.top    = lerp(edge.rect.top,    (innerHeight - COVER) / 2, p) + 'px';
+          shape.style.width  = lerp(edge.rect.width,  COVER, p) + 'px';
+          shape.style.height = lerp(edge.rect.height, COVER, p) + 'px';
+
+          const blurNow = lerp(edge.blur, 0, p);
+          // A zero-radius blur still costs a filter pass on a huge layer
+          shape.style.filter  = blurNow < 0.35 ? 'none' : `blur(${blurNow.toFixed(1)}px)`;
+          shape.style.opacity = lerp(edge.opacity, 0.20, Math.pow(p, 0.65)).toFixed(3);
+
+          // The page behind recedes to bare cream as the thought takes over
+          const hidden = Math.min(1, p * 1.7);
+          for (const el of backdrop) el.style.opacity = (1 - hidden).toFixed(3);
+
+          content.style.opacity = Math.max(0, (p - 0.5) / 0.5).toFixed(3);
+
+          if (raw < 1) { requestAnimationFrame(step); return; }
+          // Stop promoting the layer once it is static
+          shape.style.willChange = 'auto';
+          done && done();
+        })(t0);
+      }
+
+      function openThought(b, push) {
+        if (open || busy) return;
+        busy = true;
+        freeze(b);                                  // hold it still while it opens
+        titleEl.textContent = b.el.dataset.title;
+        const entry = THOUGHTS[b.el.dataset.slug];
+        const html  = typeof entry === 'string' ? entry : (entry && entry.html) || '';
+        bodyEl.innerHTML = html || '<p><em>Nothing here yet.</em></p>';
+        // Tint the title and any diagram with this blob's colour
+        layer.style.setProperty('--thought-tint', getComputedStyle(b.blob).color);
+        // A thought may set itself up (measure, draw connectors) and hand back
+        // a reveal to run once the shape has finished opening
+        mounted = (entry && entry.mount) ? entry.mount(bodyEl) : null;
+        document.body.classList.add('thought-open');
+        layer.setAttribute('aria-hidden', 'false');
+        if (push) history.pushState({ thought: b.el.dataset.slug }, '', '#' + b.el.dataset.slug);
+        runMorph(b, +1, () => {
+          busy = false; open = b; closeBtn.focus();
+          mounted && mounted.play && mounted.play();
+        });
+      }
+
+      function closeThought(pop) {
+        if (!open || busy) return;
+        const b = open;
+        busy = true;
+        runMorph(b, -1, () => {
+          layer.classList.remove('is-active');
+          layer.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('thought-open');
+          /* Clear the hover weight and redraw *before* unhiding, so the blob
+             reappears already at its resting shape and opacity — matching the
+             state the closing morph just landed on. */
+          b.hot = 0; b.lastHot = -1;
+          b.blob.style.opacity = b.baseOpacity.toFixed(3);
+          b.path.setAttribute('d', blobPath(b, b.heldT, 0));
+          b.el.classList.remove('is-hot');
+          b.blob.style.visibility = '';              // hand back to the live blob
+          /* Clear opacity while the transition is still off so the page snaps
+             back cleanly, then hand the transition back a frame later. */
+          for (const el of backdrop) el.style.opacity = '';
+          requestAnimationFrame(() => {
+            for (const el of backdrop) el.style.transition = '';
+          });
+          release(b);                                // rejoins the drifting field
+          mounted && mounted.destroy && mounted.destroy();
+          mounted = null;
+          open = null; busy = false;
+        });
+        if (!pop) history.pushState({}, '', location.pathname);
+      }
+
+      /* The settled cover box is computed from the viewport at morph time, so
+         a window resize while a thought is open would leave a gap at the edge.
+         Re-fit it whenever that happens. */
+      window.addEventListener('resize', () => {
+        if (!open || busy) return;
+        const cover = Math.hypot(innerWidth, innerHeight) * 1.25;
+        shape.style.left   = ((innerWidth  - cover) / 2) + 'px';
+        shape.style.top    = ((innerHeight - cover) / 2) + 'px';
+        shape.style.width  = cover + 'px';
+        shape.style.height = cover + 'px';
+      });
+
+      closeBtn.addEventListener('click', () => closeThought(false));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && open) closeThought(false);
+      });
+      window.addEventListener('popstate', () => {
+        if (open) closeThought(true);
+        else {
+          const b = bySlug.get(location.hash.slice(1));
+          if (b) openThought(b, false);
+        }
+      });
+
+      // Deep link: arriving with #slug opens that thought straight away
+      const initial = bySlug.get(location.hash.slice(1));
+      if (initial) requestAnimationFrame(() => openThought(initial, false));
+    })();
+  </script>
+
+  <script>
+  </script>
+
+  <!-- Dropdown behaviour lives in menu.js, shared with the other pages -->
+  <script src="menu.js"></script>
+
+</body>
+</html>

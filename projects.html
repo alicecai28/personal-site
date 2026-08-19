@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    /* Sizes come from the shared scale in site.css; only layout is set here.
+
+       A placeholder holds one line where the other section pages hold a
+       grid or a list. The title stays exactly where it sits on those pages
+       — same shell, same 120px — and the min-height keeps the empty space
+       below it looking like room left for something, rather than a page
+       that failed to load its contents. */
+    .page { min-height: 78vh; }
+
+    h1 { margin-bottom: 22px; }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
+  <a class="back" href="index.html" aria-label="Back to home">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <button class="nav-toggle" id="nav-toggle"
+            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="menu" id="menu">
+      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
+      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
+      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
+      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <h1>Projects</h1>
+
+    <p class="section-title">coming soon</p>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script src="menu.js"></script>
+  <script>
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.16, rate: 0.92,
+        w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
+      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.15, rate: 1.14,
+        w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.33, hy: 0.50, rate: 0.82,
+        w: 'clamp(255px, 47vmin, 510px)', h: 'clamp(245px, 45vmin, 490px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.86, hy: 0.70, rate: 1.04,
+        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
+      { color: 'var(--purple)', opacity: 0.44, hx: 0.15, hy: 0.78, rate: 0.74,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+    ]);
+  </script>
+
+</body>
+</html>

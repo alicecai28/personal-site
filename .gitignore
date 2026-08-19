@@ -1,0 +1,6 @@
+# Local tooling config — the dev-server launch config and this machine's
+# permission settings. Nothing the site needs to run.
+.claude/
+
+# macOS
+.DS_Store

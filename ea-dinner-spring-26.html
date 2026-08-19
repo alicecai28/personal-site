@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EA Dinner Spring &rsquo;26 — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- Back goes to the cooking index, not the home page, and stays pinned -->
+  <a class="back is-sticky is-wide" href="cooking.html" aria-label="Back to cooking">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <!-- No hamburger on a dinner detail: back to cooking is the only way onward -->
+
+  <main class="page dinner">
+    <h1>EA Dinner Spring &rsquo;26</h1>
+
+    <div class="dinner-grid">
+      <section class="dinner-menu">
+        <h2>menu</h2>
+        <img src="images/ea-dinner-spring-26.jpg"
+             alt="EA Dinner Spring 26, a hand-drawn menu in green ink: effective
+                  appe-toast-er (baguette, tofu dip, microgreens, radish);
+                  radicchi-al empathy (radicchio, snap peas); o-pasta-mization
+                  (garlic lemon gnocchi, pesto, pine nuts); a-lime-ment bar (key
+                  lime bar); and a sip of a-gin-cy (blood orange gimlet)." />
+      </section>
+
+      <section class="dinner-reflections">
+        <h2>reflections</h2>
+
+        <div class="reflect-group">
+          <p class="reflect-label">skills gained</p>
+          <ul>
+            <li>making vinaigrette</li>
+            <li>handmaking gnocchi</li>
+            <li>herb and veg storage</li>
+          </ul>
+        </div>
+
+        <div class="reflect-group">
+          <p class="reflect-label">lessons learned</p>
+          <ul>
+            <li>a great salad is infinitely better than your average salad</li>
+            <li>if you can&rsquo;t find an ingredient then whole foods probably has it</li>
+            <li>vegan food can be fancy</li>
+            <li>maybe don&rsquo;t make a bunch of recipes you&rsquo;ve never tried before for the first time for people</li>
+            <li>i am not a good baker</li>
+            <li>quality music and conversation is just as important as the quality of food</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="dinner-photos">
+      <h2>photos</h2>
+      <div class="photo-gallery">
+        <img src="images/ea-dinner-spring-26-photo-2.jpg"
+             alt="Overhead view of a plate of frosted, cinnamon-dusted pastries
+                  on the table, next to a bag of tart cherries and a jar of pine
+                  nuts." />
+        <img src="images/ea-dinner-spring-26-photo-1.jpg"
+             alt="Overhead view of the table set for the dinner: an oval plate
+                  of radish and microgreen crostini at the centre, surrounded
+                  by lit candles, cocktails, and copies of the menu." />
+      </div>
+    </section>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script>
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.50, hx: 0.10, hy: 0.15, rate: 0.92,
+        w: 'clamp(285px, 53vmin, 570px)', h: 'clamp(250px, 47vmin, 505px)' },
+      { color: 'var(--yellow)', opacity: 0.54, hx: 0.88, hy: 0.13, rate: 1.14,
+        w: 'clamp(300px, 56vmin, 605px)', h: 'clamp(240px, 45vmin, 480px)' },
+      { color: 'var(--pink)',   opacity: 0.44, hx: 0.90, hy: 0.72, rate: 1.02,
+        w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
+      { color: 'var(--purple)', opacity: 0.42, hx: 0.10, hy: 0.80, rate: 0.74,
+        w: 'clamp(275px, 51vmin, 550px)', h: 'clamp(265px, 49vmin, 530px)' },
+    ]);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simmering Questions — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- Back goes to the writing index, not the home page, and stays pinned -->
+  <a class="back is-sticky" href="writing.html" aria-label="Back to writing">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <!-- No hamburger on a piece: back to writing is the only way onward -->
+
+  <main class="page article">
+    <h1>Simmering Questions</h1>
+
+    <div class="prose">
+      <p>
+        There are some questions that seem to require a particular type of thinking,
+        that necessitate time. These questions sit on the back burner, simmering slowly
+        for a day, a week. I was recently asked one of these questions, deceptively
+        simple and prone to clich&eacute;: &ldquo;What makes you feel alive?&rdquo;
+      </p>
+
+      <p>
+        What a weird question. I&rsquo;m constantly alive. Feelings aren&rsquo;t
+        normally states. Anger isn&rsquo;t a constant, neither is embarrassment, or
+        glee. But <em>being</em> alive is very different from <em>feeling</em> alive.
+      </p>
+
+      <p>Here was the list I came up with after a few days:</p>
+
+      <ol>
+        <li>The ocean. The smell and the texture and the sound. Especially early in the
+          morning or late at night when it is empty.</li>
+        <li>People watching. Not eaves-dropping, just watching people existing around
+          me; there are so many people&mdash;how are there so many people?</li>
+        <li>New cities, usually when I&rsquo;m by myself.</li>
+        <li>Good prose.</li>
+        <li>Reckless jaywalking.</li>
+        <li>Certain art, most often oil paintings in the European wing of an art
+          museum.</li>
+        <li>Old trees and the smell of dirt.</li>
+      </ol>
+
+      <p>
+        Also recently, someone asked if I was an introvert. What a weird question. I am
+        not. I was told I have solitary hobbies. I have also been simmering on this
+        observation.
+      </p>
+
+      <p>
+        I feel alive when I am part of something bigger than myself. When I am not in
+        control and I cannot take control. I feel alive when I am hit with the fact
+        that I am in fact alive. I feel most alive when I am reflecting on living
+        rather than when I am actually doing the living. I feel alive when I feel
+        insignificant, when I forget myself, twittering and anxious, bumbling around in
+        the muck of the mundane; when the world shouts, commands: you are
+        alone!<sup id="fnref1"><a href="#fn1">1</a></sup><span
+          class="sidenote" data-for="fnref1" data-note="fn1" aria-hidden="true"></span>
+      </p>
+
+      <p>
+        Talking does not make me feel alive. Neither does hanging out with my friends.
+        I wonder if my extroversion is a version of escaping myself, a distraction in
+        temporary meaning. The details of today's day are no longer absurd when they
+        are instead a dialogue, a narrative, a contribution to a vacuum of sound which
+        demands a flurry of largely meaningless syllables to keep out desperate
+        stuttering silence.
+      </p>
+
+      <p>
+        Yet another question I was asked this week: &ldquo;What are you excited
+        about?&rdquo; Normal question. I could not think of a satisfying answer. This
+        was decidedly unsatisfying. I feel it is my duty to do the things I am doing. I
+        am expecting myself to fail at these duties so I am rather reluctant to think
+        about them, much less be excited about them. Instead I have chosen not to join
+        a coherent cosmic narrative and perform its normatively prescribed actions, or
+        expose myself to the awe of the feeling of being alive, but instead sink into a
+        hole of disoriented and sad inaction.
+      </p>
+
+      <p>
+        This wave of absurdity will pass. But I will look forward to the moments where
+        I am comforted by my aloneness, when I accept and appreciate insignificance,
+        because oh what a beautiful strange unfamiliar world I exist in, and oh to feel
+        the water rippling around my ankles, nudging the sand over my toes.
+      </p>
+    </div>
+
+    <footer class="footnotes">
+      <ol>
+        <li id="fn1"><span class="num">1</span>Alone by Leith Ross makes me feel alive.
+          I feel this most acutely when listening with my headphone volume turned up
+          until the sound health icon is flashing yellow on a midnight walk and the
+          wind has just a bit of bite to it.</li>
+      </ol>
+    </footer>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script src="notes.js"></script>
+  <script>
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.52, hx: 0.13, hy: 0.16, rate: 0.90,
+        w: 'clamp(285px, 53vmin, 570px)', h: 'clamp(250px, 47vmin, 505px)' },
+      { color: 'var(--navy)',   opacity: 0.34, hx: 0.86, hy: 0.18, rate: 1.10,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(250px, 46vmin, 500px)' },
+      { color: 'var(--yellow)', opacity: 0.48, hx: 0.87, hy: 0.70, rate: 1.04,
+        w: 'clamp(300px, 56vmin, 605px)', h: 'clamp(240px, 45vmin, 480px)' },
+      { color: 'var(--purple)', opacity: 0.42, hx: 0.13, hy: 0.76, rate: 0.76,
+        w: 'clamp(275px, 51vmin, 550px)', h: 'clamp(265px, 49vmin, 530px)' },
+    ]);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    /* Sizes come from the shared scale in site.css; only layout is set here. */
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 { margin-bottom: 20px; }
+
+    .section-title { margin-bottom: 32px; }
+
+    /* ── Cards ──
+       Five to a row, filling left to right and wrapping onto a new row as
+       more are added — the grid does that on its own, so the list in the
+       script below is the only thing to edit.
+
+       auto-fit rather than auto-fill: with fewer than five pieces the empty
+       tracks collapse, so a short row stays centred on the page instead of
+       being pushed left by columns that hold nothing. The max-width is what
+       caps a full row at five. */
+    .cards {
+      --card-w: 148px;
+      --card-gap: 14px;
+
+      display: grid;
+      grid-template-columns: repeat(auto-fit, var(--card-w));
+      gap: var(--card-gap);
+      justify-content: center;
+      width: 100%;
+      max-width: calc(5 * var(--card-w) + 4 * var(--card-gap));
+      margin: 0 auto;
+    }
+
+    .card {
+      border: 1.2px solid var(--dark);
+      min-height: 200px;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--dark);
+      background: transparent;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .card:hover { background: rgba(35, 31, 28, 0.04); }
+
+    /* Small label, top left: a publication or a date */
+    .card-meta {
+      font-family: var(--sans);
+      font-size: var(--fs-small);
+      letter-spacing: 0.01em;
+      opacity: 0.75;
+      align-self: flex-start;
+    }
+
+    .card-title {
+      font-size: 15px;
+      line-height: 1.35;
+      text-align: right;
+      align-self: flex-end;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
+  <a class="back" href="index.html" aria-label="Back to home">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <button class="nav-toggle" id="nav-toggle"
+            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="menu" id="menu">
+      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
+      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
+      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
+      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <h1>Writing</h1>
+
+    <p class="section-title">selected works</p>
+
+    <!-- Filled from the WORKS list at the bottom of this file -->
+    <div class="cards" id="works"></div>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script src="menu.js"></script>
+  <script>
+    /* ── Selected works ───────────────────────────────────────────────────
+       To add a piece, add one line. Cards lay themselves out five to a row,
+       filling left to right and wrapping onto a new row after the fifth —
+       nothing else needs touching.
+
+         meta  — the small label top left: a publication, or a date
+         title — shown bottom right
+         href  — optional; an external link opens in a new tab
+
+       Order here is the order on the page. */
+    const WORKS = [
+      { meta: 'Bite Mag', title: 'Baked into the Neighborhood',
+        href: 'https://issuu.com/uchicagobite/docs/uchicago_bite_issue_xxviii_fall_winter_2025-26/20' },
+      { meta: '5.24.25',  title: 'Variations on Liebestraum No. 3', href: 'liebestraum.html' },
+      { meta: '8.25.25',  title: 'Man on the Bus', href: 'man-on-the-bus.html' },
+      { meta: '11.1.25',  title: 'Unfinished Things', href: 'unfinished-things.html' },
+      { meta: '8.3.26',   title: 'Simmering Questions', href: 'simmering-questions.html' },
+    ];
+
+    const works = document.getElementById('works');
+    for (const w of WORKS) {
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = w.href || '#';
+      // Only real destinations leave the site
+      if (/^https?:\/\//.test(w.href || '')) {
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+      }
+
+      const meta = document.createElement('span');
+      meta.className = 'card-meta';
+      meta.textContent = w.meta;
+
+      const title = document.createElement('span');
+      title.className = 'card-title';
+      title.textContent = w.title;
+
+      card.append(meta, title);
+      works.appendChild(card);
+    }
+
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.16, rate: 0.92,
+        w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
+      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.18, rate: 1.14,
+        w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.36, hy: 0.52, rate: 0.82,
+        w: 'clamp(255px, 47vmin, 510px)', h: 'clamp(245px, 45vmin, 490px)' },
+      { color: 'var(--purple)', opacity: 0.44, hx: 0.16, hy: 0.76, rate: 0.74,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.85, hy: 0.70, rate: 1.04,
+        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
+    ]);
+  </script>
+
+</body>
+</html>

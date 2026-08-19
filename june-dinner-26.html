@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>June Dinner &rsquo;26 — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- Back goes to the cooking index, not the home page, and stays pinned -->
+  <a class="back is-sticky is-wide" href="cooking.html" aria-label="Back to cooking">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <!-- No hamburger on a dinner detail: back to cooking is the only way onward -->
+
+  <main class="page dinner">
+    <h1>June Dinner &rsquo;26</h1>
+
+    <div class="dinner-grid">
+      <section class="dinner-menu">
+        <h2>menu</h2>
+        <img src="images/june-menu.jpg"
+             alt="June Menu, hand-drawn on a yellow card against blue and red
+                  stripes: cherry basil spritz to drink; leek dip and beet salad
+                  to start; scallop risotto with grilled asparagus for main;
+                  strawberry upside-down cake for dessert." />
+      </section>
+
+      <section class="dinner-reflections">
+        <h2>reflections</h2>
+
+        <div class="reflect-group">
+          <p class="reflect-label">skills gained</p>
+          <ul>
+            <li>supreming citrus</li>
+            <li>prepping risotto in advance</li>
+            <li>roasting beets</li>
+            <li>searing scallops</li>
+          </ul>
+        </div>
+
+        <div class="reflect-group">
+          <p class="reflect-label">lessons learned</p>
+          <ul>
+            <li>farmer&rsquo;s market has great produce and great produce makes a huge difference</li>
+            <li>writing out prep lists is extremely helpful</li>
+            <li>in addition to having ingredients and recipes planned, plan how to prep dishes for service (what will get soggy, what will get cold, what must be plated right before service)</li>
+            <li>oven space is extremely valuable</li>
+            <li>there are tradeoffs for being the host&ndash;you have to accept that you won&rsquo;t be able to sit and enjoy the entire meal like your guests</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="dinner-photos">
+      <h2>photos</h2>
+      <div class="photo-gallery">
+        <img src="images/june-dinner-26-photo-1.jpg"
+             alt="A place setting with a woven charger, the June menu card
+                  standing on the plate, a bread basket, and a lit blue candle
+                  in the background." />
+        <img src="images/june-dinner-26-photo-2.jpg"
+             alt="The table set for the full group, each place with a woven
+                  charger, the June menu card, and a water glass, seen from one
+                  end of the table." />
+        <img src="images/june-dinner-26-photo-3.jpg"
+             alt="A closer view of two place settings with the June menu cards,
+                  a glass of red cocktail, and a blue taper candle in a glass
+                  holder." />
+        <img src="images/june-dinner-26-photo-4.jpg"
+             alt="An oval plate of leek dip crostini, garnished with herbs, set
+                  on the table with water glasses." />
+        <img src="images/june-dinner-26-photo-5.jpg"
+             alt="Overhead view of a beet salad with whipped goat cheese,
+                  pistachios, and citrus, being served onto plates." />
+        <img src="images/june-dinner-26-photo-6.jpg"
+             alt="The table mid-meal: a shared bowl of beet salad next to
+                  plated scallop risotto with asparagus, a lit candle, and the
+                  June menu card." />
+        <img src="images/june-dinner-26-photo-7.jpg"
+             alt="A plated dinner of scallop risotto with grilled asparagus, next
+                  to a glass of wine." />
+        <img src="images/june-dinner-26-photo-8.jpg"
+             alt="A slice of strawberry upside-down cake topped with whipped
+                  cream and a fresh strawberry." />
+        <img src="images/june-dinner-26-photo-9.jpg"
+             alt="Guests seated around the table mid-conversation, lit by a
+                  window at dusk, with the meal laid out in front of them." />
+      </div>
+    </section>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script>
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.52, hx: 0.11, hy: 0.15, rate: 0.90,
+        w: 'clamp(285px, 53vmin, 570px)', h: 'clamp(250px, 47vmin, 505px)' },
+      { color: 'var(--red)',    opacity: 0.40, hx: 0.88, hy: 0.14, rate: 1.10,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(250px, 46vmin, 500px)' },
+      { color: 'var(--yellow)', opacity: 0.50, hx: 0.87, hy: 0.72, rate: 1.04,
+        w: 'clamp(300px, 56vmin, 605px)', h: 'clamp(240px, 45vmin, 480px)' },
+      { color: 'var(--pink)',   opacity: 0.42, hx: 0.13, hy: 0.78, rate: 0.76,
+        w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
+    ]);
+  </script>
+
+</body>
+</html>

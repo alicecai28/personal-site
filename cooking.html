@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cooking — Alice Cai</title>
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+
+    /* Sizes come from the shared scale in site.css; only layout is set here. */
+    h1 { margin-bottom: 22px; }
+
+    .section-title { margin-bottom: 46px; }
+
+    /* ── Menus ──
+       A row of hand-drawn menus, as many across as the width allows and
+       wrapping onto a new row after that — the list in the script below is
+       the only thing to edit.
+
+       Flex rather than a grid of fixed columns, because the menus are
+       artwork: setting a common *height* lines their tops and bottoms up
+       while letting each keep its own proportions, so one drawn at a
+       different shape still sits in the row without being cropped to fit. */
+    .menus {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: clamp(26px, 6vw, 88px);
+    }
+
+    .menus a {
+      display: block;
+      height: clamp(230px, 27vw, 380px);
+      max-width: 100%;
+    }
+
+    .menus img {
+      display: block;
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      border: 1.2px solid var(--dark);
+      transition: filter 0.2s ease;
+    }
+
+    /* The drawings are all ink on a pale ground, so a hover state can't lean
+       on a background tint the way the writing cards do — it has to work on
+       the ink itself. Desaturating and dimming it reads as the same "greyed
+       out" cue as those cards, just carried by the artwork instead. */
+    .menus a:hover img,
+    .menus a:focus-visible img {
+      filter: grayscale(0.8) brightness(0.9);
+    }
+
+    @media (max-width: 560px) {
+      .menus a { height: auto; width: 100%; max-width: 300px; }
+      .menus img { height: auto; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Blobs live behind everything and are not interactive here -->
+  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+
+  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
+  <a class="back" href="index.html" aria-label="Back to home">
+    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M25 8H1M8 1L1 8l7 7" />
+    </svg>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <button class="nav-toggle" id="nav-toggle"
+            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <ul class="menu" id="menu">
+      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
+      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
+      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
+      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <h1>Cooking</h1>
+
+    <p class="section-title">dinner parties</p>
+
+    <!-- Filled from the MENUS list at the bottom of this file -->
+    <div class="menus" id="menus"></div>
+  </main>
+
+  <script src="blobs.js"></script>
+  <script src="menu.js"></script>
+  <script>
+    /* ── Menus ────────────────────────────────────────────────────────────
+       To add one, drop the image in images/ and add a line here. They lay
+       themselves out left to right and wrap onto a new row when they run
+       out of width — nothing else needs touching.
+
+         src  — the file in images/
+         alt  — what the menu says, for anyone who can't see the drawing
+         href — the dinner's own page; '#' until that page exists
+
+       Order here is the order on the page. */
+    const MENUS = [
+      { src: 'images/ea-dinner-spring-26.jpg', href: 'ea-dinner-spring-26.html',
+        alt: 'EA Dinner Spring 26, a hand-drawn menu in green ink: effective ' +
+             'appe-toast-er (baguette, tofu dip, microgreens, radish); ' +
+             'radicchi-al empathy (radicchio, snap peas); o-pasta-mization ' +
+             '(garlic lemon gnocchi, pesto, pine nuts); a-lime-ment bar (key ' +
+             'lime bar); and a sip of a-gin-cy (blood orange gimlet).' },
+
+      { src: 'images/june-menu.jpg', href: 'june-dinner-26.html',
+        alt: 'June Menu, hand-drawn on a yellow card against blue and red ' +
+             'stripes: cherry basil spritz to drink; leek dip and beet salad ' +
+             'to start; scallop risotto with grilled asparagus for main; ' +
+             'strawberry upside-down cake for dessert.' },
+
+      { src: 'images/ea-dinner-summer-26.jpg', href: 'ea-dinner-summer-26.html',
+        alt: 'EA Dinner Summer 26, drawn in orange ink: an overhead view of a ' +
+             'long table set with shared dishes and chopsticks, ringed by ' +
+             'mismatched chairs. Family-style vegan Chinese food.' },
+    ];
+
+    const menus = document.getElementById('menus');
+    for (const m of MENUS) {
+      const link = document.createElement('a');
+      link.href = m.href;
+      link.setAttribute('aria-label', m.alt);
+
+      const img = document.createElement('img');
+      img.src = m.src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+
+      link.appendChild(img);
+      menus.appendChild(link);
+    }
+
+    /* Blue and yellow across the top, red just below centre-left, pink at the
+       right, purple bottom-left — the same arrangement as the reading page. */
+    mountBlobField(document.getElementById('blob-layer'), [
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.11, hy: 0.15, rate: 0.94,
+        w: 'clamp(290px, 54vmin, 580px)', h: 'clamp(250px, 47vmin, 505px)' },
+      { color: 'var(--yellow)', opacity: 0.60, hx: 0.87, hy: 0.14, rate: 1.16,
+        w: 'clamp(300px, 56vmin, 610px)', h: 'clamp(240px, 45vmin, 480px)' },
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.30, hy: 0.44, rate: 0.80,
+        w: 'clamp(260px, 48vmin, 520px)', h: 'clamp(250px, 46vmin, 500px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.88, hy: 0.68, rate: 1.06,
+        w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
+      { color: 'var(--purple)', opacity: 0.46, hx: 0.14, hy: 0.78, rate: 0.72,
+        w: 'clamp(275px, 51vmin, 555px)', h: 'clamp(265px, 49vmin, 530px)' },
+    ]);
+  </script>
+
+</body>
+</html>
