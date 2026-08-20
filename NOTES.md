@@ -47,6 +47,34 @@ python3 -m http.server 3000
 
 ---
 
+## Publishing
+
+Live at **https://alicecai28.github.io/personal-site/**, served by GitHub
+Pages from the `main` branch root of `alicecai28/personal-site`.
+
+To publish a change, commit and push — Pages rebuilds on its own, usually
+within a minute:
+
+```bash
+git add -A && git commit -m "what changed" && git push
+```
+
+Two things that make this work, worth not breaking:
+
+- **Every path in the site is relative** (`writing.html`, `images/…`,
+  `site.css`) — never `/writing.html`. The site lives in a `/personal-site/`
+  subpath, so a leading slash would resolve to the domain root and 404.
+  Keep it that way unless the site moves to its own domain.
+- The **fonts are self-hosted and OFL-licensed**, so `fonts/OFL.txt` ships
+  with them. Redistributing the font files without it is a licence breach;
+  it isn't optional decoration.
+
+Commits are authored as `246127850+alicecai28@users.noreply.github.com`
+(repo-local `git config user.email`), which keeps the real address out of
+public commit metadata. `gh` holds the credentials in the macOS keyring.
+
+---
+
 ## Structure
 
 **Landing page** — full-viewport hero with 8 drifting blobs, each labelled with a
