@@ -12,30 +12,32 @@
 }
 
 @font-face {
-  font-family: 'Libre Caslon Condensed';
-  src: url('fonts/LibreCaslonCondensed-Regular.woff2') format('woff2'),
-       url('fonts/LibreCaslonCondensed-Regular.ttf') format('truetype');
+  font-family: 'Instrument Serif';
+  src: url('fonts/InstrumentSerif-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 @font-face {
-  font-family: 'Libre Caslon Condensed';
-  src: url('fonts/LibreCaslonCondensed-Italic.woff2') format('woff2'),
-       url('fonts/LibreCaslonCondensed-Italic.ttf') format('truetype');
+  font-family: 'Instrument Serif';
+  src: url('fonts/InstrumentSerif-Italic.ttf') format('truetype');
   font-weight: 400;
   font-style: italic;
+  font-display: swap;
 }
 @font-face {
-  font-family: 'Libre Caslon Condensed';
-  src: url('fonts/LibreCaslonCondensed-Bold.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Libre Franklin';
+  src: url('fonts/LibreFranklin-Variable.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
 }
 @font-face {
-  font-family: 'Libre Caslon Condensed';
-  src: url('fonts/LibreCaslonCondensed-BoldItalic.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Libre Franklin';
+  src: url('fonts/LibreFranklin-Italic-Variable.ttf') format('truetype');
+  font-weight: 100 900;
   font-style: italic;
+  font-display: swap;
 }
 
 :root {
@@ -50,7 +52,8 @@
   --navy:   #184762;
   --purple: #ab88b2;
 
-  --sans: 'ITC Franklin Gothic LT', 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Libre Franklin', 'Franklin Gothic Medium', Arial, sans-serif;
 
   /* Page type scale. writing.html is the reference — reading, cooking and
      projects all draw from these so a title is the same size everywhere and
@@ -68,7 +71,7 @@
 }
 
 body {
-  font-family: 'Libre Caslon Condensed', Georgia, serif;
+  font-family: var(--serif);
   background-color: var(--cream);
   color: var(--dark);
 }
@@ -118,7 +121,7 @@ body {
      below spans the box and would otherwise run the full menu width */
   display: inline-block;
   position: relative;
-  font-family: 'Libre Caslon Condensed', Georgia, serif;
+  font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
   /* This face has no light weight, so the only lever on how heavy it
@@ -423,7 +426,7 @@ body {
   margin-bottom: 2em;
 }
 .reflect-group:last-child { margin-bottom: 0; }
-.reflect-label { margin-bottom: 0.6em; }
+.reflect-label { margin-bottom: 0.6em; font-weight: 500; }
 
 .dinner-reflections ul { list-style: none; }
 .dinner-reflections li {

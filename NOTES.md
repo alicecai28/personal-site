@@ -13,7 +13,9 @@ No build step; every page is plain HTML served as-is.
 | `reading.html`, `writing.html`, `cooking.html`, `projects.html` | standalone pages built on the shared files |
 | `liebestraum.html`, `man-on-the-bus.html`, `unfinished-things.html`, `simmering-questions.html` | pieces; any works as the template to copy |
 
-Fonts are self-hosted in `fonts/` (Libre Caslon Condensed).
+Fonts are self-hosted in `fonts/`. Faces are set only through two tokens in
+`site.css`, `--serif` (Instrument Serif, regular + italic only, no bold) and
+`--sans` (Libre Franklin, a variable font covering weights 100 to 900, plus italic). Never write a family name into a page; use the token.
 
 The nav lives in `site.css` rather than being copied per page so the hamburger
 lands in the same spot everywhere. `.back` is drawn to the hamburger's own
@@ -35,9 +37,8 @@ layout, never sizes, so a new page can't invent its own:
 | `--fs-small` | labels and captions | `12px` |
 
 Measures are in `em` (e.g. the reading standfirst's `max-width: 27em`) so the
-line count holds as a size clamps. Note the same `--fs-body` reads smaller in
-`var(--sans)` than in the serif, since the sans falls back to Arial Narrow —
-that difference is doing real work on the reading page.
+line count holds as a size clamps. Note the sans used to fall back to Arial Narrow, so `--fs-body` read smaller in
+it than in the serif. Libre Franklin is wider, so that difference is gone.
 
 Serve locally — don't open via `file://`, the fonts won't load:
 
@@ -65,7 +66,7 @@ Two things that make this work, worth not breaking:
   `site.css`) — never `/writing.html`. The site lives in a `/personal-site/`
   subpath, so a leading slash would resolve to the domain root and 404.
   Keep it that way unless the site moves to its own domain.
-- The **fonts are self-hosted and OFL-licensed**, so `fonts/OFL.txt` ships
+- The **fonts are self-hosted and OFL-licensed**, so `fonts/OFL-InstrumentSerif.txt` and `fonts/OFL-LibreFranklin.txt` ship
   with them. Redistributing the font files without it is a licence breach;
   it isn't optional decoration.
 

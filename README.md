@@ -32,5 +32,6 @@ Then open <http://localhost:3000>.
 
 ## Credits
 
-Set in [Libre Caslon Condensed](https://github.com/ertekinno/libre-caslon-condensed),
-used under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
+Set in [Instrument Serif](https://github.com/Instrument/instrument-serif) and
+[Libre Franklin](https://github.com/googlefonts/Libre-Franklin), both used under the
+SIL Open Font License 1.1 (`fonts/OFL-InstrumentSerif.txt`, `fonts/OFL-LibreFranklin.txt`).
