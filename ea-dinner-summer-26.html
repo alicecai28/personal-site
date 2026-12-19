@@ -9,74 +9,80 @@
   <link rel="preload" href="fonts/LibreFranklin-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <script>/* AC blob animation clock, shared across pages (see .home-blob in site.css) */{const n=Date.now(),s=document.documentElement.style;s.setProperty("--blob-t9",-(n%9000)+"ms");s.setProperty("--blob-t16",-(n%16000)+"ms");}</script>
   <link rel="stylesheet" href="site.css" />
-  <style>
-    body { min-height: 100vh; overflow-x: hidden; }
-  </style>
 </head>
 <body>
+  <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-  <!-- Blobs live behind everything and are not interactive here -->
-  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+  <!-- A dinner in the section frame: see "Dinner pages" in site.css, dinner.js and piece.js -->
+  <main class="sf sf-dinner">
+    <h1 class="sf-txt sf-title"><a class="crumb" href="index.html">Alice Cai</a><span class="crumb-sep" aria-hidden="true">/</span><a class="crumb" href="cooking.html">Cooking</a><span class="crumb-sep" aria-hidden="true">/</span>EA Dinner Summer &rsquo;26</h1>
 
-  <!-- Home, pinned so a long read can be left at any point -->
-  <a class="home-blob is-sticky is-wide" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
+    <div class="sf-box">
+      <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-  <main class="page dinner">
-    <p class="crumbs"><a href="index.html">Alice Cai</a><span aria-hidden="true">/</span><a href="cooking.html">Cooking</a><span aria-hidden="true">/</span></p>
-    <h1>EA Dinner Summer &rsquo;26</h1>
+      <div class="dn-wrap dn-scroll" tabindex="0" aria-label="EA Dinner Summer ’26">
+        <p class="pc-side-title dn-title">EA Dinner Summer &rsquo;26</p>
 
-    <div class="dinner-grid">
-      <section class="dinner-menu">
-        <h2>menu</h2>
-        <img src="images/ea-dinner-summer-26.jpg"
-             alt="EA Dinner Summer 26, drawn in orange ink: an overhead view of a
-                  long table set with shared dishes and chopsticks, ringed by
-                  mismatched chairs. Family-style vegan Chinese food." />
-      </section>
-
-      <section class="dinner-reflections">
-        <h2>reflections</h2>
-
-        <div class="reflect-group">
-          <p class="reflect-label">skills gained</p>
-          <ul>
-            <li>acquiring niche asian groceries</li>
-            <li>unlocking many more tofu variations</li>
-            <li>cooking comfort chinese dishes</li>
-          </ul>
+        <div class="dn-menu">
+          <img src="images/ea-dinner-summer-26.jpg"
+               alt="EA Dinner Summer 26, drawn in orange ink: an overhead view of a
+               long table set with shared dishes and chopsticks, ringed by
+               mismatched chairs. Family-style vegan Chinese food." />
         </div>
 
-        <div class="reflect-group">
-          <p class="reflect-label">lessons learned</p>
-          <ul>
-            <li>accept help when you need it, having someone level-headed and fresh during the last mad dash makes a big difference</li>
-            <li>portioning is extremely important, specifically developing a sense for number of ingredients and number of dishes for a certain number of guests</li>
-            <li>seek out generational knowledge (parents &amp; grandparents)</li>
-          </ul>
+        <div class="dn-refl">
+          <div class="reflect-group">
+            <p class="reflect-label">skills gained</p>
+            <ul>
+              <li>acquiring niche asian groceries</li>
+              <li>unlocking many more tofu variations</li>
+              <li>cooking comfort chinese dishes</li>
+            </ul>
+          </div>
+          <div class="reflect-group">
+            <p class="reflect-label">lessons learned</p>
+            <ul>
+              <li>accept help when you need it, having someone level-headed and fresh during the last mad dash makes a big difference</li>
+              <li>portioning is extremely important, specifically developing a sense for number of ingredients and number of dishes for a certain number of guests</li>
+              <li>seek out generational knowledge (parents &amp; grandparents)</li>
+            </ul>
+          </div>
         </div>
-      </section>
+
+        <div class="dn-photos dn-scroll" tabindex="0" aria-label="Photos">
+          <div class="dn-photo-cols">
+            <button class="dn-photo" type="button" aria-label="Open photo 1 of 3">
+              <img src="images/ea-dinner-summer-26-photo-1.jpg"
+                   alt="Overhead view of the table spread with the family-style vegan
+                   Chinese dishes: braised eggplant, tofu skin rolls, mapo tofu,
+                   garlic green beans, rice, and a braised mushroom and tofu pot,
+                   with EA Dinner Summer menu cards at each place." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 2 of 3">
+              <img src="images/ea-dinner-summer-26-photo-2.jpg"
+                   alt="Guests eating around the table, plates and glasses in front of
+                   them, dishes of food and a red bowl of black fungus in the
+                   centre." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 3 of 3">
+              <img src="images/ea-dinner-summer-26-photo-3.jpg"
+                   alt="The full group seated around the table, smiling at the camera,
+                   the spread of dishes laid out in the centre." />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pc-rail" aria-hidden="true"><div class="pc-thumb"></div></div>
     </div>
 
-    <section class="dinner-photos">
-      <h2>photos</h2>
-      <div class="photo-gallery">
-        <img src="images/ea-dinner-summer-26-photo-1.jpg"
-             alt="Overhead view of the table spread with the family-style vegan
-                  Chinese dishes: braised eggplant, tofu skin rolls, mapo tofu,
-                  garlic green beans, rice, and a braised mushroom and tofu pot,
-                  with EA Dinner Summer menu cards at each place." />
-        <img src="images/ea-dinner-summer-26-photo-2.jpg"
-             alt="Guests eating around the table, plates and glasses in front of
-                  them, dishes of food and a red bowl of black fungus in the
-                  centre." />
-        <img src="images/ea-dinner-summer-26-photo-3.jpg"
-             alt="The full group seated around the table, smiling at the camera,
-                  the spread of dishes laid out in the centre." />
-      </div>
-    </section>
+    <svg class="sf-frame" aria-hidden="true"></svg>
   </main>
 
   <script src="blobs.js"></script>
+  <script src="frame.js"></script>
+  <script src="piece.js"></script>
+  <script src="dinner.js"></script>
   <script>
     mountBlobField(document.getElementById('blob-layer'), [
       { color: 'var(--red)',    opacity: 0.44, hx: 0.11, hy: 0.15, rate: 0.92,
@@ -89,6 +95,5 @@
         w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
     ]);
   </script>
-
 </body>
 </html>

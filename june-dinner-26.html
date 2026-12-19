@@ -9,97 +9,115 @@
   <link rel="preload" href="fonts/LibreFranklin-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <script>/* AC blob animation clock, shared across pages (see .home-blob in site.css) */{const n=Date.now(),s=document.documentElement.style;s.setProperty("--blob-t9",-(n%9000)+"ms");s.setProperty("--blob-t16",-(n%16000)+"ms");}</script>
   <link rel="stylesheet" href="site.css" />
-  <style>
-    body { min-height: 100vh; overflow-x: hidden; }
-  </style>
 </head>
 <body>
+  <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-  <!-- Blobs live behind everything and are not interactive here -->
-  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+  <!-- A dinner in the section frame: see "Dinner pages" in site.css, dinner.js and piece.js -->
+  <main class="sf sf-dinner">
+    <h1 class="sf-txt sf-title"><a class="crumb" href="index.html">Alice Cai</a><span class="crumb-sep" aria-hidden="true">/</span><a class="crumb" href="cooking.html">Cooking</a><span class="crumb-sep" aria-hidden="true">/</span>June Dinner &rsquo;26</h1>
 
-  <!-- Home, pinned so a long read can be left at any point -->
-  <a class="home-blob is-sticky is-wide" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
+    <div class="sf-box">
+      <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-  <main class="page dinner">
-    <p class="crumbs"><a href="index.html">Alice Cai</a><span aria-hidden="true">/</span><a href="cooking.html">Cooking</a><span aria-hidden="true">/</span></p>
-    <h1>June Dinner &rsquo;26</h1>
+      <div class="dn-wrap dn-scroll" tabindex="0" aria-label="June Dinner ’26">
+        <p class="pc-side-title dn-title">June Dinner &rsquo;26</p>
 
-    <div class="dinner-grid">
-      <section class="dinner-menu">
-        <h2>menu</h2>
-        <img src="images/june-menu.jpg"
-             alt="June Menu, hand-drawn on a yellow card against blue and red
-                  stripes: cherry basil spritz to drink; leek dip and beet salad
-                  to start; scallop risotto with grilled asparagus for main;
-                  strawberry upside-down cake for dessert." />
-      </section>
-
-      <section class="dinner-reflections">
-        <h2>reflections</h2>
-
-        <div class="reflect-group">
-          <p class="reflect-label">skills gained</p>
-          <ul>
-            <li>supreming citrus</li>
-            <li>prepping risotto in advance</li>
-            <li>roasting beets</li>
-            <li>searing scallops</li>
-          </ul>
+        <div class="dn-menu">
+          <img src="images/june-menu.jpg"
+               alt="June Menu, hand-drawn on a yellow card against blue and red
+               stripes: cherry basil spritz to drink; leek dip and beet salad
+               to start; scallop risotto with grilled asparagus for main;
+               strawberry upside-down cake for dessert." />
         </div>
 
-        <div class="reflect-group">
-          <p class="reflect-label">lessons learned</p>
-          <ul>
-            <li>farmer&rsquo;s market has great produce and great produce makes a huge difference</li>
-            <li>writing out prep lists is extremely helpful</li>
-            <li>in addition to having ingredients and recipes planned, plan how to prep dishes for service (what will get soggy, what will get cold, what must be plated right before service)</li>
-            <li>oven space is extremely valuable</li>
-            <li>there are tradeoffs for being the host&ndash;you have to accept that you won&rsquo;t be able to sit and enjoy the entire meal like your guests</li>
-          </ul>
+        <div class="dn-refl">
+          <div class="reflect-group">
+            <p class="reflect-label">skills gained</p>
+            <ul>
+              <li>supreming citrus</li>
+              <li>prepping risotto in advance</li>
+              <li>roasting beets</li>
+              <li>searing scallops</li>
+            </ul>
+          </div>
+          <div class="reflect-group">
+            <p class="reflect-label">lessons learned</p>
+            <ul>
+              <li>farmer&rsquo;s market has great produce and great produce makes a huge difference</li>
+              <li>writing out prep lists is extremely helpful</li>
+              <li>in addition to having ingredients and recipes planned, plan how to prep dishes for service (what will get soggy, what will get cold, what must be plated right before service)</li>
+              <li>oven space is extremely valuable</li>
+              <li>there are tradeoffs for being the host&ndash;you have to accept that you won&rsquo;t be able to sit and enjoy the entire meal like your guests</li>
+            </ul>
+          </div>
         </div>
-      </section>
+
+        <div class="dn-photos dn-scroll" tabindex="0" aria-label="Photos">
+          <div class="dn-photo-cols">
+            <button class="dn-photo" type="button" aria-label="Open photo 1 of 9">
+              <img src="images/june-dinner-26-photo-1.jpg"
+                   alt="A place setting with a woven charger, the June menu card
+                   standing on the plate, a bread basket, and a lit blue candle
+                   in the background." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 2 of 9">
+              <img src="images/june-dinner-26-photo-2.jpg"
+                   alt="The table set for the full group, each place with a woven
+                   charger, the June menu card, and a water glass, seen from one
+                   end of the table." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 3 of 9">
+              <img src="images/june-dinner-26-photo-3.jpg"
+                   alt="A closer view of two place settings with the June menu cards,
+                   a glass of red cocktail, and a blue taper candle in a glass
+                   holder." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 4 of 9">
+              <img src="images/june-dinner-26-photo-4.jpg"
+                   alt="An oval plate of leek dip crostini, garnished with herbs, set
+                   on the table with water glasses." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 5 of 9">
+              <img src="images/june-dinner-26-photo-5.jpg"
+                   alt="Overhead view of a beet salad with whipped goat cheese,
+                   pistachios, and citrus, being served onto plates." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 6 of 9">
+              <img src="images/june-dinner-26-photo-6.jpg"
+                   alt="The table mid-meal: a shared bowl of beet salad next to
+                   plated scallop risotto with asparagus, a lit candle, and the
+                   June menu card." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 7 of 9">
+              <img src="images/june-dinner-26-photo-7.jpg"
+                   alt="A plated dinner of scallop risotto with grilled asparagus, next
+                   to a glass of wine." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 8 of 9">
+              <img src="images/june-dinner-26-photo-8.jpg"
+                   alt="A slice of strawberry upside-down cake topped with whipped
+                   cream and a fresh strawberry." />
+            </button>
+            <button class="dn-photo" type="button" aria-label="Open photo 9 of 9">
+              <img src="images/june-dinner-26-photo-9.jpg"
+                   alt="Guests seated around the table mid-conversation, lit by a
+                   window at dusk, with the meal laid out in front of them." />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pc-rail" aria-hidden="true"><div class="pc-thumb"></div></div>
     </div>
 
-    <section class="dinner-photos">
-      <h2>photos</h2>
-      <div class="photo-gallery">
-        <img src="images/june-dinner-26-photo-1.jpg"
-             alt="A place setting with a woven charger, the June menu card
-                  standing on the plate, a bread basket, and a lit blue candle
-                  in the background." />
-        <img src="images/june-dinner-26-photo-2.jpg"
-             alt="The table set for the full group, each place with a woven
-                  charger, the June menu card, and a water glass, seen from one
-                  end of the table." />
-        <img src="images/june-dinner-26-photo-3.jpg"
-             alt="A closer view of two place settings with the June menu cards,
-                  a glass of red cocktail, and a blue taper candle in a glass
-                  holder." />
-        <img src="images/june-dinner-26-photo-4.jpg"
-             alt="An oval plate of leek dip crostini, garnished with herbs, set
-                  on the table with water glasses." />
-        <img src="images/june-dinner-26-photo-5.jpg"
-             alt="Overhead view of a beet salad with whipped goat cheese,
-                  pistachios, and citrus, being served onto plates." />
-        <img src="images/june-dinner-26-photo-6.jpg"
-             alt="The table mid-meal: a shared bowl of beet salad next to
-                  plated scallop risotto with asparagus, a lit candle, and the
-                  June menu card." />
-        <img src="images/june-dinner-26-photo-7.jpg"
-             alt="A plated dinner of scallop risotto with grilled asparagus, next
-                  to a glass of wine." />
-        <img src="images/june-dinner-26-photo-8.jpg"
-             alt="A slice of strawberry upside-down cake topped with whipped
-                  cream and a fresh strawberry." />
-        <img src="images/june-dinner-26-photo-9.jpg"
-             alt="Guests seated around the table mid-conversation, lit by a
-                  window at dusk, with the meal laid out in front of them." />
-      </div>
-    </section>
+    <svg class="sf-frame" aria-hidden="true"></svg>
   </main>
 
   <script src="blobs.js"></script>
+  <script src="frame.js"></script>
+  <script src="piece.js"></script>
+  <script src="dinner.js"></script>
   <script>
     mountBlobField(document.getElementById('blob-layer'), [
       { color: 'var(--blue)',   opacity: 0.52, hx: 0.11, hy: 0.15, rate: 0.90,
@@ -112,6 +130,5 @@
         w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
     ]);
   </script>
-
 </body>
 </html>

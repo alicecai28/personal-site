@@ -263,118 +263,6 @@ body {
   opacity: 0.75;
 }
 
-/* ── Dinner detail ──
-   Template for a single dinner party writeup, linked from a menu on
-   cooking.html. The drawn menu sits beside its reflections; both columns
-   are read top to bottom, so unlike .article there's no measure to hold —
-   the constraint here is the menu image, wide enough for the labels in the
-   drawing to stay legible. */
-.dinner h1 {
-  /* A phrase rather than a single word, so it steps down like a piece's
-     title does — the section-page size reads oversized here. */
-  font-size: var(--fs-title-sm);
-  text-align: center;
-  margin-bottom: 0.9em;
-}
-
-.dinner-grid {
-  display: grid;
-  grid-template-columns: minmax(230px, 460px) 1fr;
-  gap: clamp(40px, 6vw, 100px);
-  align-items: start;
-  max-width: 1080px;
-  margin: 0 auto;
-}
-
-.dinner-grid > section > h2 {
-  font-size: var(--fs-lead);
-  font-weight: 400;
-  font-style: normal;
-  margin-bottom: 22px;
-}
-
-.dinner-menu img {
-  display: block;
-  width: 100%;
-  border: 1.2px solid var(--dark);
-}
-
-/* The sans belongs to the reflections' own content, not the section as a
-   whole — set on .reflect-group rather than .dinner-reflections, so the
-   "reflections" heading stays in the page's serif like "menu" does instead
-   of inheriting the list's sans. */
-.reflect-group {
-  font-family: var(--sans);
-  font-size: var(--fs-body);
-  line-height: 1.5;
-  margin-bottom: 2em;
-}
-.reflect-group:last-child { margin-bottom: 0; }
-.reflect-label {
-  margin-bottom: 0.6em;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
-.dinner-reflections ul { list-style: none; }
-.dinner-reflections li {
-  position: relative;
-  padding-left: 18px;
-  margin-bottom: 0.35em;
-}
-.dinner-reflections li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  font-size: 0.7em;
-  top: 0.3em;
-}
-
-/* Below this the menu column would print its labels unreadably small next
-   to the reflections, so the two stack instead — menu first, since it's
-   what's being reflected on. */
-@media (max-width: 760px) {
-  .dinner-grid { grid-template-columns: 1fr; gap: 3em; }
-  .dinner-menu img { max-width: 380px; margin: 0 auto; }
-}
-
-/* ── Photo gallery ──
-   A masonry wall, not a row of matched cards — photos from a dinner come in
-   whatever crop they were shot in, and forcing them to a common height (the
-   way the menus on cooking.html are) would mean cropping every one to fit.
-   CSS columns lay them out in reading order, each keeping its own aspect
-   ratio, packed the way a corkboard is rather than a grid. */
-.dinner-photos {
-  margin-top: 4.5em;
-}
-.dinner-photos h2 {
-  font-size: var(--fs-lead);
-  font-weight: 400;
-  font-style: normal;
-  text-align: center;
-  margin-bottom: 26px;
-}
-
-.photo-gallery {
-  columns: 2;
-  column-gap: 16px;
-  max-width: 860px;
-  margin: 0 auto;
-}
-.photo-gallery img {
-  display: block;
-  width: 100%;
-  margin-bottom: 16px;
-  border: 1.2px solid var(--dark);
-  break-inside: avoid; /* a photo split across two columns reads as a bug */
-}
-
-@media (max-width: 560px) {
-  .photo-gallery { columns: 1; max-width: 420px; }
-}
-
 /* ── Home blob ──
    The way home, in the top-left corner where the back arrow used to be: one
    see-through blob that slowly changes shape and drifts through the palette, with small italic initials on top. The shape and the
@@ -469,43 +357,6 @@ body {
   margin: 0 0.4em 0 0.35em;
   opacity: 0.5;
 }
-
-/* Pinned to the viewport on piece and dinner pages, so a long read can be
-   left at any point. */
-.home-blob.is-sticky { position: fixed; }
-
-/* Below ~740px the centred text column reaches under the blob (which ends at
-   x=86), so a pinned one would sit on top of the prose; under this it scrolls
-   away with the page instead. Recheck this number whenever the measure
-   changes: a wider column crosses under the blob at a wider viewport. */
-@media (max-width: 740px) {
-  .home-blob.is-sticky { position: absolute; }
-}
-
-/* `.is-wide` is for pages whose content is a grid running flush against the
-   page's own side padding (the dinner template). With the dinner grid's
-   1080px cap and the page's 40px padding, the blob is only clear of it once
-   the viewport passes 1080 + 2×40 padding + 2×40 clearance = 1240px. Recheck
-   this number if the grid's own max-width changes. */
-@media (max-width: 1240px) {
-  .home-blob.is-wide.is-sticky { position: absolute; }
-}
-
-/* The longer breadcrumb on piece and dinner pages, a small line above the
-   title: "Alice Cai / Writing /". */
-.crumbs {
-  font-family: var(--serif);
-  font-size: clamp(16px, 1.25vw, 21px);
-  text-align: center;
-  margin: 0 0 0.9em;
-}
-.crumbs a {
-  color: var(--dark);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-}
-.crumbs span { margin: 0 0.4em; opacity: 0.5; }
 
 /* ── Section frame ──
    Writing, reading, cooking and projects share the home page's frame: a
@@ -703,17 +554,33 @@ body {
 /* ── Cooking: the menus centred in the box ── */
 .sf-cooking .sf-side { bottom: auto; }
 .sf-menus {
+  --gap: clamp(20px, 3.6vw, 70px);
   position: absolute;
   z-index: 10;
   inset: 0;
+  /* Always some room between the menus and the box's lines */
+  padding: 4.2vw 4vw;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(26px, 4vw, 70px);
+  gap: var(--gap);
 }
-.sf-menus a { display: block; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-.sf-menus a:hover, .sf-menus a:focus-visible { transform: translateY(-4px); }
-.sf-menus img { display: block; height: clamp(200px, 36vh, 380px); width: auto; border: 1.2px solid var(--dark); }
+/* Each menu is at most a third of the row, so the three shrink together as
+   the window narrows instead of running past the box */
+.sf-menus a { display: block; flex: 0 1 auto; max-width: calc((100% - 2 * var(--gap)) / 3); min-width: 0; }
+.sf-menus img {
+  display: block;
+  max-width: 100%;
+  max-height: clamp(200px, 36vh, 380px);
+  width: auto;
+  height: auto;
+  border: 1.2px solid var(--dark);
+  transition: filter 0.25s, opacity 0.25s;
+}
+/* No movement: a menu greys a little on hover, more while it's pressed */
+.sf-menus a:hover img { filter: grayscale(0.6); opacity: 0.85; }
+.sf-menus a:active img { filter: grayscale(1); opacity: 0.55; }
+.sf-menus a:focus-visible { outline: 2px solid var(--dark); outline-offset: 4px; }
 
 /* ── Narrow screens: stacked, the box a plain border ── */
 @media (max-width: 860px) {
@@ -729,13 +596,15 @@ body {
   .sf-drawer { margin: 22px -18px -20px; padding: 22px 18px; border-left: 0; border-top: 1.2px solid var(--dark); }
   .sf-drawer.is-shut { display: none; }
   .sf-close { top: 14px; }
-  .sf-menus { flex-wrap: wrap; margin-top: 8px; gap: 18px; }
-  .sf-menus img { height: auto; width: min(240px, 70vw); }
+  /* One menu at a time, larger, stacked down the page */
+  .sf-menus { flex-direction: column; align-items: center; margin-top: 8px; gap: 34px; padding: 10px 0 20px; }
+  .sf-menus a { flex: none; width: min(340px, 100%); }
+  .sf-menus img { max-height: none; width: 100%; }
 }
 
 /* ── Piece pages ──
    A single piece of writing in the section frame (version "A.2" of the piece
-   mockups). The full title sits in the frame line after "AC / Writing /";
+   mockups). The full title sits in the frame line after "Alice Cai / Writing /";
    inside the box, the title and date sit on the left and the essay scrolls on
    the right with its own indicator (piece.js). The prose reuses the .article
    rules above for quotes, lists, footnotes and margin notes. */
@@ -769,8 +638,8 @@ body {
           mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
 }
 .pc-scroll::-webkit-scrollbar { display: none; }
-.pc-scroll.has-above { --fade-top: 2.2em; }
-.pc-scroll.has-below { --fade-bottom: 2.6em; }
+.pc-scroll.has-above, .dn-scroll.has-above { --fade-top: 2.2em; }
+.pc-scroll.has-below, .dn-scroll.has-below { --fade-bottom: 2.6em; }
 
 .sf-piece .article .prose,
 .sf-piece .article .footnotes { margin-left: 0; margin-right: 13em; max-width: none; }
@@ -832,6 +701,133 @@ body {
   .sf-piece .sf-side { width: auto; margin-bottom: 18px; }
   .pc-scroll { position: static; overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .pc-rail { display: none; }
+}
+
+/* ── Dinner pages ──
+   One dinner party, linked from a menu on cooking.html, in the section frame
+   like a piece: "Alice Cai / Cooking / <name>" in the frame line. Inside the box,
+   three columns: the drawn menu (sized to the box's height), the reflections
+   (a fixed size), and the photos, which scroll on their own with the
+   hairline. When the window is too narrow for the photos to sit beside the
+   other two, they move underneath and the whole box scrolls instead. Click a
+   photo to see it large (dinner.js). Which element scrolls is decided by CSS
+   alone: piece.js follows whichever `.dn-scroll` is scrollable. */
+.sf-dinner .sf-title { font-size: clamp(40px, 4vw, 80px); }
+.dn-wrap {
+  /* The menu's width; the other columns are measured against it */
+  --menu-w: clamp(220px, 21vw, 340px);
+  position: absolute;
+  z-index: 10;
+  left: 3vw;
+  right: 3.8vw;
+  top: 3.1vw;
+  bottom: 3.1vw;
+  display: grid;
+  /* Reflections can grow to 24em but no wider; the photos take what's left */
+  grid-template-columns: var(--menu-w) minmax(16em, 24em) minmax(0, 1fr);
+  /* The title gets a row of its own over the menu, so the text and photos
+     line up with the top of the menu; the second row fills the rest of the
+     box, so the photos scroll inside it */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 3vw;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  outline: none;
+  scrollbar-width: none;
+}
+.dn-wrap::-webkit-scrollbar, .dn-photos::-webkit-scrollbar { display: none; }
+.dn-title { grid-column: 1; grid-row: 1; margin-bottom: 0.6em; }
+.dn-menu { grid-column: 1; grid-row: 2; }
+.dn-refl { grid-column: 2; grid-row: 2; }
+.dn-photos { grid-column: 3; grid-row: 2; }
+/* Width-based, so the menu shrinks a little as the window narrows */
+.dn-menu img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1.2px solid var(--dark);
+}
+.dn-refl { min-height: 0; overflow: auto; scrollbar-width: none; }
+.dn-refl::-webkit-scrollbar { display: none; }
+/* Group headings in the same sans and size as the lists, just a touch heavier */
+.reflect-label { font-weight: 600; margin: 0 0 0.35em; }
+.dn-refl .reflect-group { margin-bottom: 1.6em; }
+.dn-refl .reflect-group:last-child { margin-bottom: 0; }
+.dn-refl ul { list-style: none; margin: 0; padding: 0; }
+.dn-refl li { padding-left: 1em; text-indent: -1em; margin-bottom: 0.2em; }
+.dn-refl li::before { content: '-'; display: inline-block; width: 1em; text-indent: 0; }
+.dn-photos {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  outline: none;
+}
+/* The columns sit on an inner wrapper: with columns on the scroller itself,
+   a fixed height makes extra photos spill sideways into new columns */
+.dn-photo-cols {
+  columns: 2;
+  column-gap: 10px;
+  /* Beside the menu, each photo stays narrower than it */
+  max-width: calc(var(--menu-w) * 1.6 + 10px);
+}
+/* Both scrollers fade only at an edge with more beyond it (set by piece.js) */
+.dn-scroll {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+          mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+.dn-photo { all: unset; box-sizing: border-box; display: block; width: 100%; margin: 0 0 10px; cursor: zoom-in; break-inside: avoid; }
+.dn-photo img { display: block; width: 100%; height: auto; }
+.dn-photo:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
+
+/* The large photo viewer covers the box but stays under the frame and title */
+.dn-viewer {
+  position: absolute;
+  inset: 1px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 238, 228, 0.96);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.dn-viewer.is-open { opacity: 1; visibility: visible; }
+.dn-viewer img { display: block; max-width: 70%; max-height: 82%; }
+.dn-viewer button { all: unset; cursor: pointer; position: absolute; padding: 10px; color: var(--dark); }
+.dn-viewer button:focus-visible { outline: 2px solid var(--dark); }
+.dn-viewer svg { display: block; width: 22px; height: 22px; }
+.dn-viewer .dn-x { top: calc(1.4vw + 6px); right: 14px; }
+.dn-viewer .dn-prev { left: 3vw; top: 50%; transform: translateY(-50%); }
+.dn-viewer .dn-next { right: 3vw; top: 50%; transform: translateY(-50%); }
+.dn-viewer .dn-count { position: absolute; bottom: 2.2vw; left: 0; right: 0; text-align: center; font-family: var(--sans); font-size: 12px; }
+
+/* Big screens: three photo columns, so the right side doesn't sit empty */
+@media (min-width: 1700px) {
+  .dn-photo-cols { columns: 3; max-width: calc(var(--menu-w) * 2.4 + 20px); }
+}
+/* Too narrow for the photos beside the menu and text: they go underneath,
+   while they're still a good size (about 430px wide at this width) */
+@media (max-width: 1320px) {
+  .dn-wrap { grid-template-columns: var(--menu-w) minmax(0, 30em); grid-template-rows: none; align-content: start; gap: 0 3vw; overflow-y: auto; }
+  .dn-refl { overflow: visible; }
+  .dn-photos { grid-column: 1 / -1; grid-row: 3; margin-top: 2.4em; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .dn-photo-cols { columns: 3; max-width: none; }
+}
+@media (min-width: 1321px) {
+  .dn-wrap { -webkit-mask-image: none; mask-image: none; }
+}
+/* Phones: everything in one column and the page scrolls */
+@media (max-width: 860px) {
+  .dn-wrap { position: static; display: block; overflow: visible; }
+  .dn-menu img { width: min(320px, 100%); margin-bottom: 1.8em; }
+  .dn-refl { margin-bottom: 1.8em; }
+  .dn-photo-cols { columns: 2; max-width: none; }
+  .dn-viewer { position: fixed; inset: 0; z-index: 100; }
+  .dn-viewer img { max-width: 92%; }
 }
 
 /* ── Background blob layer ──

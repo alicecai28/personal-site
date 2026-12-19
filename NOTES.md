@@ -7,7 +7,8 @@ No build step; every page is plain HTML served as-is.
 | `site.css` | type, palette, home blob, breadcrumbs, section frame, blob layer — **shared by every page** |
 | `frame.js` | section pages: draws the frame and runs the card drawer |
 | `notes.js` | places footnote echoes in a piece's margin |
-| `piece.js` | piece pages: the scroll indicator, edge fades, wheel and keys |
+| `piece.js` | piece, reading and dinner pages: the scroll indicator, edge fades, wheel and keys |
+| `dinner.js` | dinner pages: the large photo viewer |
 | `images/` | photos used in pieces |
 | `blobs.js` | background blob field (`mountBlobField`), for pages where blobs are scenery |
 | `index.html` | hero, bio, and all eight thought overlays (its blobs are interactive, so it keeps its own engine) |
@@ -29,9 +30,9 @@ home two ways: `.home-blob` in the top-left corner (a see-through blob that
 changes shape and colour, with "AC" on top in a darker shade of the same
 colour; it's on every page, including the landing page, where on an open
 thought it closes the thought) and a breadcrumb, "Alice Cai /"
-in `.crumb` in front of the h1. Piece and dinner pages have the same blob,
-pinned, and a longer breadcrumb line above the title, `.crumbs`: "Alice Cai /
-Writing /" (or Cooking), each part a link. There is no back arrow any more.
+in `.crumb` in front of the h1. Piece and dinner pages use the same frame,
+with "Alice Cai / Writing /" (or Cooking) in front of the full title, each part a
+link. There is no back arrow any more.
 The blob's animation runs off the clock (a one-line script in every page's
 `<head>` sets `--blob-t9` / `--blob-t16`), so it carries on from page to page
 instead of restarting. The current page in the section menu is upright, not
@@ -265,14 +266,14 @@ Cards are a grid of `repeat(auto-fill, var(--card-w))`, so they fill the left
 column and wrap on their own.
 
 For a piece with its own page, copy `liebestraum.html` and change four things:
-the title (in `<title>`, the frame `<h1>` after "AC / Writing /", the
+the title (in `<title>`, the frame `<h1>` after "Alice Cai / Writing /", the
 `.pc-side-title` and the `.pc-scroll` aria-label), the date in `.pc-meta`, the
 `writing.html#<id>` link in the breadcrumb, and the prose inside `.prose`. Then
 link to it from the drawer item.
 
 Piece pages use the section frame ("Piece pages" in `site.css`, and `piece.js`):
 
-- The full title sits in the frame line after "AC / Writing /", with no menu.
+- The full title sits in the frame line after "Alice Cai / Writing /", with no menu.
   Inside the box, the left column is just the title and the date; the essay
   scrolls on its own in `.pc-scroll` to the right, in the sans at
   `clamp(12.5px, 0.88vw, 14px)`, line-height 1.55. The text runs nearly to the scroll line, with 13em kept
@@ -328,6 +329,11 @@ Artwork arrives at whatever proportions it was drawn at; matching heights
 lines the tops and bottoms up while letting each keep its own width, so a
 differently-shaped menu joins the row without being cropped to fit.
 
+Below 860px (half a laptop screen and phones) the row becomes a single column,
+one larger menu at a time. Above that each menu gets a third of the row, so
+the three shrink together and always keep some room from the box's lines.
+Menus don't move on hover: they grey a little on hover and more while pressed.
+
 The originals are letter-size **2-up print sheets** — two identical copies of
 one menu side by side — so a new one needs cropping before it goes in:
 
@@ -359,11 +365,12 @@ background wash has to be carried by the ink itself instead.
 
 ## Adding a dinner detail page
 
-The page a menu on `cooking.html` links to — `ea-dinner-spring-26.html` and
-`june-dinner-26.html` are built so far, either is the template to copy for the
-next one. Shared styles live in `site.css` under `.dinner`, the same way
-`.article` backs the writing pieces: a page file is boilerplate plus its own
-menu image and reflections.
+The page a menu on `cooking.html` links to. Copy any of the three
+(`ea-dinner-spring-26.html`, `june-dinner-26.html`, `ea-dinner-summer-26.html`)
+and change the title (in `<title>`, the frame `<h1>` after "Alice Cai / Cooking /",
+the `.dn-title` line and the `.dn-wrap` aria-label), the menu `<img>`, the reflection groups, and
+the photos. Styles are under "Dinner pages" in `site.css`; the page loads
+`piece.js` (scrolling and the hairline) and `dinner.js` (the photo viewer).
 
 **Include every photo in the dinner's Drive folder — don't curate.** First
 pass on June picked 6 of its 9 and dropped what looked like duplicates; asked
@@ -371,51 +378,34 @@ to redo with all of them. Order is still worth doing (June's 9 run roughly
 place setting → starters → salad → main → dessert → everyone at the table),
 but which photos make the page is not a call to make unasked.
 
-- **Two columns, not a measure.** Unlike an article, there's nothing here that
-  wants to be read as continuous prose — the menu drawing and the reflections
-  list are each read top to bottom on their own, so they sit side by side in
-  a grid (`.dinner-grid`) rather than one column being derived from the
-  other's width.
-- The menu image gets the same `1.2px solid var(--dark)` border as its
-  thumbnail on `cooking.html` — carried through so the two feel like the same
-  object at two sizes, not a card that opens into unrelated artwork.
-- Both headings (`menu`, `reflections`) come from one rule,
-  `.dinner-grid > section > h2`, so they can't drift apart. They did once:
-  the sans for the reflections' body copy was set on `.dinner-reflections`
-  itself, so its `<h2>` inherited it too, while `menu`'s heading — no
-  font-family on its own section — stayed in the page serif. Fixed by moving
-  that font-family down to `.reflect-group`, which wraps only the lists, not
-  the heading.
-- Reflections are two labelled groups, `skills gained` and `lessons learned`
-  (`.reflect-group` / `.reflect-label`), each a plain bulleted list. More
-  groups can be added the same way if a future dinner has different
-  categories to reflect in.
-- Title uses `--fs-title-sm`, same reasoning as a writing piece: a dinner's
-  name is a phrase, not a single word, so the section-page size overshoots.
-- Same as a writing piece: the breadcrumb leads to home or `cooking.html`.
-- **The blob is `is-sticky is-wide`, not plain `is-sticky`.** `.is-wide` is a
-  second breakpoint (site.css, 1240px) on top of the site's usual one: this
-  page's grid runs flush against the page's own padding rather than sitting
-  in a narrow centred measure, so the pinned blob only clears it once the
-  viewport is wide enough to give the grid real margin on both sides — see
-  the comment above that rule for the arithmetic. Below 1240px it scrolls
-  away with the page instead.
-- Below 760px the grid collapses to one column, menu first (it's the subject
-  of the reflections, so it reads before them).
-- **Photos** are a masonry wall (`.photo-gallery`, CSS `columns`), not a
-  flex row of matched heights like the menus on `cooking.html` — photos from
-  a dinner arrive at whatever crop they were shot in, and forcing a common
-  height would mean cropping every one to fit. `columns` lets each keep its
-  own ratio and packs them in DOM order; `break-inside: avoid` on the `img`
-  stops one from being split across two columns. Same `1.2px solid
-  var(--dark)` border as everything else on the page. One column below
-  560px.
+- **Three columns in the box** ("D3" of the cooking mockups), under the
+  title, which has a grid row of its own so the reflections and photos line
+  up with the top of the menu: the drawn menu, `--menu-w` = `clamp(220px, 21vw, 340px)` wide; the
+  reflections, up to 24em wide (30em once the photos move below); and the
+  photos in two columns, each kept narrower than the menu, which
+  scroll on their own with the hairline. The text is a fixed 13px.
+- **Below 1320px** the photos move underneath the menu and reflections, three
+  across, and the whole box scrolls instead. Below 860px everything stacks
+  and the page scrolls. Which element scrolls is down to CSS: both
+  `.dn-wrap` and `.dn-photos` carry `.dn-scroll`, and `piece.js` follows
+  whichever one is scrollable at the current width.
+- Each photo is a `<button class="dn-photo">` around its `<img>`, inside
+  `.dn-photo-cols`. The columns sit on that inner wrapper, not the scroller:
+  CSS columns on an element with a fixed height spill extra photos sideways
+  into new columns instead of scrolling down.
+- Click a photo and `dinner.js` shows it large over the box, under the frame
+  and title so the breadcrumb stays visible. Arrows or ← → step through,
+  Esc / × / a click outside closes it, and focus returns to the photo.
+- Reflections are labelled groups (`.reflect-group` / `.reflect-label`), each
+  a plain list with "-" bullets. The labels are the same sans and size as the
+  lists, just heavier. More groups can be added the same way.
+- The menu image keeps the `1.2px solid var(--dark)` border of its thumbnail
+  on `cooking.html`, so the two read as the same object at two sizes.
+- Photos are a masonry wall (CSS `columns`), so each keeps its own crop.
 - Photos on Drive live under **`website photos/<dinner name>/`** — a
-  subfolder per dinner, so June and summer already have theirs waiting.
-  Camera photos come in with EXIF orientation set rather than the pixels
-  actually rotated; `ImageOps.exif_transpose` before resizing, or the crop
-  comes out sideways.
-
+  subfolder per dinner. Camera photos come in with EXIF orientation set
+  rather than the pixels actually rotated; `ImageOps.exif_transpose` before
+  resizing, or the crop comes out sideways.
 ---
 
 ## Menu hover underline
