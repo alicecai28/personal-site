@@ -816,6 +816,11 @@ body {
 }
 .pc-rail:hover .pc-thumb, .pc-rail.is-dragging .pc-thumb { width: 5px; margin-left: -2.5px; }
 
+/* The reading list scrolls the same way, with the same text size and
+   indicator; it just keeps its own left edge, beside the wider intro */
+.sf-reading .pc-scroll { left: 33vw; }
+.sf-reading .sf-list ul { margin: 0 0 0.5em; font-size: clamp(12.5px, 0.88vw, 14px); line-height: 1.55; }
+
 /* Too little room beside the text for a margin note; the footnote at the end
    still carries it */
 @media (max-width: 1100px) {

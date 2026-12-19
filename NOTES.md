@@ -288,6 +288,8 @@ Piece pages use the section frame ("Piece pages" in `site.css`, and `piece.js`):
   it to jump. A wheel anywhere on the page scrolls the essay, and the essay
   has focus on load so the arrow and space keys work straight away.
 - Below 860px the frame goes and the page scrolls like a normal article.
+- `reading.html` borrows the same scroll: its `.sf-list` also has `pc-scroll`,
+  a `.pc-rail`, and loads `piece.js`, and the list uses the essay's text size.
 - The prose still uses the `.article` rules below (quotes, lists, footnotes);
   `.sf-piece` only overrides size, spacing and the margin notes.
 - `<hr>` is a centred "-" section break.

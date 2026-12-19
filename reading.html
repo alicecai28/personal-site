@@ -27,8 +27,8 @@
         <p class="sf-note">*This is a running list of texts that have had varying degrees of impact on how I think about things or are associated with a particular turning point in no particular order. This is <em>not</em> a list of recommendations.</p>
       </div>
 
-      <!-- Scrolls inside the box; add a line to add a text -->
-      <div class="sf-list" tabindex="0" aria-label="Reading list">
+      <!-- Scrolls inside the box like a piece page (piece.js); add a line to add a text -->
+      <div class="sf-list pc-scroll" tabindex="0" aria-label="Reading list">
         <ul>
           <li>the stranger by albert camus</li>
           <li>the republic by plato</li>
@@ -58,8 +58,11 @@
           <li>maybe you&rsquo;re not actually trying by cate hall</li>
           <li>strategies for learning by andy masley</li>
           <li>i did this without your knowledge by joec</li>
+          <li>the remains of the day by kazuo ishiguro</li>
         </ul>
       </div>
+
+      <div class="pc-rail" aria-hidden="true"><div class="pc-thumb"></div></div>
     </div>
 
     <svg class="sf-frame" aria-hidden="true"></svg>
@@ -67,6 +70,7 @@
 
   <script src="blobs.js"></script>
   <script src="frame.js"></script>
+  <script src="piece.js"></script>
   <script>
     mountBlobField(document.getElementById('blob-layer'), [
       { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.22, rate: 0.92,
