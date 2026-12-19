@@ -14,17 +14,11 @@
   <!-- Blobs live behind everything and are not interactive here -->
   <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-  <!-- Back goes to the writing index, not the home page, and stays pinned -->
-  <a class="back is-sticky" href="writing.html" aria-label="Back to writing">
-    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M25 8H1M8 1L1 8l7 7" />
-    </svg>
-  </a>
-
-  <!-- No hamburger on a piece: back to writing is the only way onward -->
+  <!-- Home, pinned so a long read can be left at any point -->
+  <a class="home-blob is-sticky" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
   <main class="page article">
+    <p class="crumbs"><a href="index.html">Alice Cai</a><span aria-hidden="true">/</span><a href="writing.html#unfinished-things">Writing</a><span aria-hidden="true">/</span></p>
     <h1>Unfinished Things</h1>
 
     <div class="prose">

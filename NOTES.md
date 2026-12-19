@@ -4,25 +4,28 @@ No build step; every page is plain HTML served as-is.
 
 | file | holds |
 |---|---|
-| `site.css` | type, palette, hamburger + dropdown, back control, blob layer — **shared by every page** |
-| `menu.js` | dropdown behaviour, shared |
+| `site.css` | type, palette, home blob, breadcrumbs, section frame, blob layer — **shared by every page** |
+| `frame.js` | section pages: draws the frame and runs the card drawer |
 | `notes.js` | places footnote echoes in an article's left margin |
 | `images/` | photos used in pieces |
 | `blobs.js` | background blob field (`mountBlobField`), for pages where blobs are scenery |
 | `index.html` | hero, bio, and all eight thought overlays (its blobs are interactive, so it keeps its own engine) |
-| `reading.html`, `writing.html`, `cooking.html`, `projects.html` | standalone pages built on the shared files |
+| `reading.html`, `writing.html`, `cooking.html`, `projects.html` | section pages in the frame design (see Structure) |
 | `liebestraum.html`, `man-on-the-bus.html`, `unfinished-things.html`, `simmering-questions.html` | pieces; any works as the template to copy |
 
 Fonts are self-hosted in `fonts/`. Faces are set only through two tokens in
 `site.css`, `--serif` (Instrument Serif, regular + italic only, no bold) and
 `--sans` (Libre Franklin, a variable font covering weights 100 to 900, plus italic). Never write a family name into a page; use the token.
 
-The nav lives in `site.css` rather than being copied per page so the hamburger
-lands in the same spot everywhere. `.back` is drawn to the hamburger's own
-geometry so the two top corners balance: the same 4px padding around a 26 x 16
-mark, a 2px stroke matching the bar thickness, the same full-strength ink, and
-the same 50px from its edge. Sized as a small icon beside a text label it read
-as an afterthought next to the much heavier bars.
+There is no hamburger menu (removed December 2026): the home page's own text
+menu ("I've done some: …") is the way into each section. Section pages lead
+home two ways: `.home-blob` in the top-left corner (a see-through blob that
+changes shape and colour, with "AC" on top in a darker shade of the same
+colour; it's on every page, including the landing page, where on an open
+thought it closes the thought) and a breadcrumb, "Alice Cai /"
+in `.crumb` in front of the h1. Piece and dinner pages have the same blob,
+pinned, and a longer breadcrumb line above the title, `.crumbs`: "Alice Cai /
+Writing /" (or Cooking), each part a link. There is no back arrow any more.
 
 **Type scale** — also in `site.css`, taken from `writing.html`. A page sets
 layout, never sizes, so a new page can't invent its own:
@@ -78,8 +81,44 @@ public commit metadata. `gh` holds the credentials in the macOS keyring.
 
 ## Structure
 
-**Landing page** — full-viewport hero with 8 drifting blobs, each labelled with a
-thought. Below it, the bio section. Hamburger menu top-right.
+**Landing page**: one screen, no scrolling. The 8 drifting blobs live inside
+a thin ink frame (the `#hero` box). The name and the page menu ("I've done
+some: writing / reading / …") are set into the frame's top edge, the figure
+label sits just inside the box under the name, and the bio (ending with the
+contact line) straddles its left side, with the icons under the box (the last
+one's right edge on the frame's).
+
+- The frame is **not a CSS border**. `drawFrame()` at the bottom of
+  `index.html` draws it as SVG segments and cuts each edge 12px short of any
+  `.home-text` block crossing it, so lines stop around the words with nothing
+  painted behind them. Add a new text block with class `home-text` and the
+  frame breaks around it automatically.
+- Everything is placed in vw/vh so the composition scales as one piece. Below
+  860px it stacks in reading order and the frame becomes a plain border.
+- Earlier layout options (split columns, corners, other frames) are kept in the
+  private "Home page layouts" artifact:
+  https://claude.ai/artifact/ETM2iXvwnftGW7FK8EWuHY
+
+**Section pages** (writing, reading, cooking, projects) use the same frame
+as the landing page, at the same 12vh–88vh, with the blobs inside the box.
+"Alice Cai / Writing" sits in the top-left edge (the name links home), the
+"I've done some: …" menu in the top-right edge with the current page greyed,
+and a figure label just inside under the title (fig. 2–5, continuing from the
+landing page's fig. 1). Shared styles are under "Section frame" in
+`site.css`; `frame.js` draws the frame, cutting it around every `.sf-txt`.
+Below 860px the pages stack and the box becomes a plain border.
+
+- **Writing and projects**: cards on the left; clicking one opens its
+  `.sf-item` in a drawer over the right of the box (`aria-controls` links a
+  card to its item). The open item goes in the address (`writing.html#man-on-the-bus`),
+  so a link can open a specific one, and each piece's breadcrumb links back
+  to its own card. On arrival a wide screen opens the item marked
+  `data-default` (writing: the newest piece; projects: the LA DPH report);
+  a phone opens nothing. Esc or "close ✕" shuts it.
+- **Reading**: the caption and the asterisked intro on the left, the list
+  scrolling inside the box on the right (one title per line).
+- **Cooking**: the three menus centred in the box, each linking to its dinner
+  page.
 
 **Thought pages** — clicking a blob expands it into a full-screen page. No
 navigation; it's an overlay on the same document, with the URL set to `#slug`.
@@ -134,6 +173,24 @@ Two phases: the blob **collapses into an oval** on hover, then that oval
 **inflates to flood the screen** on click. Closing reverses it, landing directly on
 the blob's real shape and resting opacity.
 
+**Closing pulls the thought back in** (`pullIn` in `index.html`, chosen from the
+"Closing a thought" mockups as version 10.2). Every word of the title and body, and
+each diagram `svg`, is pulled into the blob over 1.5s: blurring as it goes,
+shifting to the blob's resting colour, and landing slightly scattered so it all
+piles up as one soft smudge. The page shrinks back in step with the words (same
+easing, a constant speed-up from a moving start), with extra blur on its edge so it
+never shows as a hard line. The home page only fades back in during the last third.
+Opening is see-through too: the swelling bubble gets the same extra edge blur, and
+the home page stays visible through it until it's about halfway open. The close ×
+sits at 17vh / 13vw in the thought's own colour, and grows slightly on hover
+(it never turns).
+Nearer words set off later, so everything lands at once. With reduced motion turned
+on, the old quick close runs instead.
+
+- Kept smooth on purpose: each word is its own GPU layer (`will-change` on the word
+  spans, never on letters), and the colour shift, which needs repainting, is over
+  in the first 550ms. Animating colour or blur on whole blocks lagged.
+
 Things that were fixed and are easy to reintroduce:
 
 - The overlay is `position: fixed` (viewport space) but blobs live in the hero
@@ -186,23 +243,19 @@ Applies to every thought page. `mountMindmap(frame, links, opts)`.
 
 ## Adding a piece of writing
 
-Edit the `WORKS` array at the bottom of `writing.html` — one line per piece:
+In `writing.html`, add a card to `.sf-cards` and a matching `<article
+class="sf-item">` to the drawer, with the same id in the card's
+`aria-controls` and the article's `id`. Copy an existing pair: the card holds
+the small label (publication or date) and the title; the article holds the
+title, the full date, an opening excerpt in `.excerpt`, and a "Read the full
+piece" link. Order in the markup is order on the page. Move `data-default` to
+the new article if it should be the one that opens on arrival.
 
-```js
-{ meta: '8.3.26', title: 'Simmering Questions', href: 'https://…' },
-```
-
-`meta` is the small top-left label (a publication or a date), `href` is
-optional, and an external one opens in a new tab. Order in the array is order
-on the page; the layout needs no attention.
-
-Cards are a grid of `repeat(auto-fit, 148px)` capped by a max-width of five
-columns, so they fill left to right and wrap after the fifth. **auto-fit, not
-auto-fill** — with fewer than five pieces the empty tracks collapse and a short
-row stays centred, rather than being shoved left by columns holding nothing.
+Cards are a grid of `repeat(auto-fill, var(--card-w))`, so they fill the left
+column and wrap on their own.
 
 For a piece with its own page, copy `liebestraum.html`, swap the `<h1>` and the
-paragraphs, and point the card's `href` at it. The article styles all live in
+paragraphs, and link to it from the drawer item. The article styles all live in
 `site.css` under `.article`, so a piece file is boilerplate plus prose:
 
 - `.prose` sets the sans at `--fs-prose` on a **`max-width` in `em`** — one
@@ -233,15 +286,12 @@ paragraphs, and point the card's `href` at it. The article styles all live in
   containing blocks. So `notes.js` reads the `<sup>`'s `offsetTop`, which is
   relative to the paragraph precisely because the paragraph is positioned.
   Hidden below 1000px, where the margin is too narrow to hold it.
-- **No hamburger on a piece page.** A piece is a dead end by design: back to
-  the writing index is the only way onward, so don't copy the `<nav>` block or
-  `menu.js` into one.
-- Back on a piece page goes to `writing.html`, not `index.html`, and carries
-  `is-sticky` so it stays put while reading. That reverts to `absolute` below
-  740px: the centred column reaches back under the arrow around 720px, and a
-  pinned one would sit on top of the prose. **If the measure changes, recheck
-  that breakpoint** — a wider column crosses under the arrow at a wider
-  viewport.
+- The way out is the breadcrumb above the title (home, or the writing index)
+  and the home blob, which carries `is-sticky` so it stays put while reading.
+  That reverts to `absolute` below 740px: the centred column reaches under the
+  blob there, and a pinned one would sit on top of the prose. **If the measure
+  changes, recheck that breakpoint**: a wider column crosses under the blob at
+  a wider viewport.
 - Titles use `--fs-title-sm`, a step down from the section pages — a piece's
   title is a sentence rather than a single word.
 
@@ -323,12 +373,11 @@ but which photos make the page is not a call to make unasked.
   categories to reflect in.
 - Title uses `--fs-title-sm`, same reasoning as a writing piece: a dinner's
   name is a phrase, not a single word, so the section-page size overshoots.
-- **No hamburger**, same reasoning as a writing piece: back goes to
-  `cooking.html`, and that's the only way onward.
-- **Back is `is-sticky is-wide`, not plain `is-sticky`.** `.is-wide` is a
+- Same as a writing piece: the breadcrumb leads to home or `cooking.html`.
+- **The blob is `is-sticky is-wide`, not plain `is-sticky`.** `.is-wide` is a
   second breakpoint (site.css, 1240px) on top of the site's usual one: this
   page's grid runs flush against the page's own padding rather than sitting
-  in a narrow centred measure, so the pinned arrow only clears it once the
+  in a narrow centred measure, so the pinned blob only clears it once the
   viewport is wide enough to give the grid real margin on both sides — see
   the comment above that rule for the arithmetic. Below 1240px it scrolls
   away with the page instead.
@@ -369,12 +418,9 @@ descenders. A line sitting below them has nothing to skip and draws unbroken.
 
 ## Open items
 
-- `projects.html` is a **placeholder** — the page shell and nav are real, the
-  content is the words "coming soon". It carries a `min-height: 78vh` that
-  the other section pages don't need: the title sits at the same 120px as
-  everywhere else, and the min-height keeps the space under it reading as
-  room left for something rather than a page whose contents failed to load.
-  Both go when there's real content.
+- On `projects.html` only the LA DPH report has a description; the other
+  three say "More on this soon." The report's cover and sample pages (from
+  the Canva mockup) aren't on the page yet: no image files for them.
 - On `cooking.html` the menus are shown at ~380px tall, where the smaller
   labels ("micro-greens", "pine nuts") are legible only as marks — each now
   links through to a full-size detail page. All three dinners have one:

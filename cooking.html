@@ -5,110 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cooking — Alice Cai</title>
   <link rel="stylesheet" href="site.css" />
-  <style>
-    body { min-height: 100vh; overflow-x: hidden; }
-
-    /* Sizes come from the shared scale in site.css; only layout is set here. */
-    h1 { margin-bottom: 22px; }
-
-    .section-title { margin-bottom: 46px; }
-
-    /* ── Menus ──
-       A row of hand-drawn menus, as many across as the width allows and
-       wrapping onto a new row after that — the list in the script below is
-       the only thing to edit.
-
-       Flex rather than a grid of fixed columns, because the menus are
-       artwork: setting a common *height* lines their tops and bottoms up
-       while letting each keep its own proportions, so one drawn at a
-       different shape still sits in the row without being cropped to fit. */
-    .menus {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: flex-start;
-      gap: clamp(26px, 6vw, 88px);
-    }
-
-    .menus a {
-      display: block;
-      height: clamp(230px, 27vw, 380px);
-      max-width: 100%;
-    }
-
-    .menus img {
-      display: block;
-      height: 100%;
-      width: auto;
-      max-width: 100%;
-      border: 1.2px solid var(--dark);
-      transition: filter 0.2s ease;
-    }
-
-    /* The drawings are all ink on a pale ground, so a hover state can't lean
-       on a background tint the way the writing cards do — it has to work on
-       the ink itself. Desaturating and dimming it reads as the same "greyed
-       out" cue as those cards, just carried by the artwork instead. */
-    .menus a:hover img,
-    .menus a:focus-visible img {
-      filter: grayscale(0.8) brightness(0.9);
-    }
-
-    @media (max-width: 560px) {
-      .menus a { height: auto; width: 100%; max-width: 300px; }
-      .menus img { height: auto; width: 100%; }
-    }
-  </style>
 </head>
 <body>
 
-  <!-- Blobs live behind everything and are not interactive here -->
-  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+  <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
-  <a class="back" href="index.html" aria-label="Back to home">
-    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M25 8H1M8 1L1 8l7 7" />
-    </svg>
-  </a>
+  <!-- The section frame: see "Section frame" in site.css and frame.js -->
+  <main class="sf sf-cooking">
+    <h1 class="sf-txt sf-title"><a class="crumb" href="index.html">Alice Cai</a><span class="crumb-sep" aria-hidden="true">/</span>Cooking</h1>
+    <nav class="sf-txt sf-menu" aria-label="Sections">I&rsquo;ve done some: <a href="writing.html">writing</a><span class="sep" aria-hidden="true">/</span><a href="reading.html">reading</a><span class="sep" aria-hidden="true">/</span><span class="here" aria-current="page">cooking</span><span class="sep" aria-hidden="true">/</span><a href="projects.html">projects</a></nav>
 
-  <nav class="nav" aria-label="Main">
-    <button class="nav-toggle" id="nav-toggle"
-            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="sf-box">
+      <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-    <ul class="menu" id="menu">
-      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
-      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
-      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
-      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
-    </ul>
-  </nav>
+      <div class="sf-side">
+        <p class="sf-caption">fig. 4 &mdash; dinner parties</p>
+      </div>
 
-  <main class="page">
-    <h1>Cooking</h1>
+      <!-- Filled from the MENUS list at the bottom of this file -->
+      <div class="sf-menus" id="menus"></div>
+    </div>
 
-    <p class="section-title">dinner parties</p>
-
-    <!-- Filled from the MENUS list at the bottom of this file -->
-    <div class="menus" id="menus"></div>
+    <svg class="sf-frame" aria-hidden="true"></svg>
   </main>
 
   <script src="blobs.js"></script>
-  <script src="menu.js"></script>
+  <script src="frame.js"></script>
   <script>
     /* ── Menus ────────────────────────────────────────────────────────────
-       To add one, drop the image in images/ and add a line here. They lay
-       themselves out left to right and wrap onto a new row when they run
-       out of width — nothing else needs touching.
+       To add one, drop the image in images/ and add a line here.
 
          src  — the file in images/
          alt  — what the menu says, for anyone who can't see the drawing
-         href — the dinner's own page; '#' until that page exists
+         href — the dinner's own page
 
        Order here is the order on the page. */
     const MENUS = [
@@ -130,36 +59,30 @@
              'long table set with shared dishes and chopsticks, ringed by ' +
              'mismatched chairs. Family-style vegan Chinese food.' },
     ];
-
     const menus = document.getElementById('menus');
     for (const m of MENUS) {
       const link = document.createElement('a');
       link.href = m.href;
       link.setAttribute('aria-label', m.alt);
-
       const img = document.createElement('img');
       img.src = m.src;
       img.alt = '';
-      img.loading = 'lazy';
       img.decoding = 'async';
-
       link.appendChild(img);
       menus.appendChild(link);
     }
 
-    /* Blue and yellow across the top, red just below centre-left, pink at the
-       right, purple bottom-left — the same arrangement as the reading page. */
     mountBlobField(document.getElementById('blob-layer'), [
-      { color: 'var(--blue)',   opacity: 0.56, hx: 0.11, hy: 0.15, rate: 0.94,
-        w: 'clamp(290px, 54vmin, 580px)', h: 'clamp(250px, 47vmin, 505px)' },
-      { color: 'var(--yellow)', opacity: 0.60, hx: 0.87, hy: 0.14, rate: 1.16,
-        w: 'clamp(300px, 56vmin, 610px)', h: 'clamp(240px, 45vmin, 480px)' },
-      { color: 'var(--red)',    opacity: 0.44, hx: 0.30, hy: 0.44, rate: 0.80,
-        w: 'clamp(260px, 48vmin, 520px)', h: 'clamp(250px, 46vmin, 500px)' },
-      { color: 'var(--pink)',   opacity: 0.50, hx: 0.88, hy: 0.68, rate: 1.06,
-        w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
-      { color: 'var(--purple)', opacity: 0.46, hx: 0.14, hy: 0.78, rate: 0.72,
-        w: 'clamp(275px, 51vmin, 555px)', h: 'clamp(265px, 49vmin, 530px)' },
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.22, rate: 0.92,
+        w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
+      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.22, rate: 1.14,
+        w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.40, hy: 0.55, rate: 0.82,
+        w: 'clamp(255px, 47vmin, 510px)', h: 'clamp(245px, 45vmin, 490px)' },
+      { color: 'var(--purple)', opacity: 0.44, hx: 0.18, hy: 0.80, rate: 0.74,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.82, hy: 0.76, rate: 1.04,
+        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
     ]);
   </script>
 

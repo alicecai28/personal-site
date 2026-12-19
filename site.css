@@ -1,5 +1,5 @@
-/* Shared by every page: type, palette, the hamburger + dropdown, the back
-   control, and the background blob layer.
+/* Shared by every page: type, palette, the home blob, the breadcrumbs, and
+   the background blob layer.
 
    These live in one file rather than being copied per page so the nav lands in
    exactly the same spot on the hero as on reading, writing and anything added
@@ -74,135 +74,6 @@ body {
   font-family: var(--serif);
   background-color: var(--cream);
   color: var(--dark);
-}
-
-/* ── Hamburger nav + dropdown ── */
-.nav {
-  position: absolute;
-  top: 38px;
-  right: 46px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-/* A real button, so the menu is reachable by keyboard and announced to
-   screen readers rather than being a decorative stack of divs */
-.nav-toggle {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.nav-toggle span {
-  display: block;
-  width: 26px;
-  height: 2px;
-  background: var(--dark);
-  border-radius: 1px;
-}
-
-.menu {
-  list-style: none;
-  margin: 18px 4px 0 0;
-  text-align: right;
-  /* Hidden but still laid out, so the staggered items have somewhere to
-     animate from. pointer-events keeps it unclickable while closed. */
-  pointer-events: none;
-}
-
-.menu a {
-  /* inline-block, not block, so the box hugs the word — the underline overlay
-     below spans the box and would otherwise run the full menu width */
-  display: inline-block;
-  position: relative;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  /* This face has no light weight, so the only lever on how heavy it
-     reads is the rasterizer: greyscale smoothing thins the stems. */
-  -webkit-font-smoothing: antialiased;
-  font-size: clamp(23px, 2.5vw, 34px);
-  line-height: 1.42;
-  color: var(--dark);
-  opacity: 0.88;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-}
-.menu a:hover,
-.menu a:focus-visible { opacity: 1; }
-
-/* Hover underline. It has to satisfy two things at once: break around the
-   descenders of g, j and p, and sweep in from the right.
-
-   Skip-ink only comes from a real text-decoration, and a decoration can't be
-   wiped on — so the rule belongs to a second copy of the word, stacked exactly
-   over the first with its glyphs painted transparent, and that copy is
-   revealed with clip-path. The copy is a real element rather than a pseudo so
-   it can carry aria-hidden and stay out of the accessibility tree; a
-   pseudo-element's content is announced by most screen readers, which would
-   make every menu item read twice. */
-.menu a .ul {
-  position: absolute;
-  left: 0;
-  top: 0;
-  white-space: nowrap;
-  pointer-events: none;
-
-  color: transparent;                 /* glyphs invisible … */
-  text-decoration: underline;
-  text-decoration-color: var(--dark); /* … but the rule still paints */
-  text-decoration-thickness: 1.5px;
-  text-decoration-skip-ink: auto;
-  /* High enough that the descenders actually cross it — a line sitting below
-     them has nothing to skip, and draws unbroken. */
-  text-underline-offset: 0.14em;
-
-  clip-path: inset(0 0 0 100%);
-  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.menu a:hover .ul,
-.menu a:focus-visible .ul { clip-path: inset(0 0 0 0); }
-
-/* Each item starts low and faded. Opening lifts them in one after
-   another; closing drops them out in reverse — bottom item first — so the
-   menu folds away in the order it unfolded rather than blinking out. */
-.menu li {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 1, 1);
-}
-.menu li:nth-child(1) { transition-delay: 0.18s; }
-.menu li:nth-child(2) { transition-delay: 0.12s; }
-.menu li:nth-child(3) { transition-delay: 0.06s; }
-.menu li:nth-child(4) { transition-delay: 0s; }
-
-.menu-open .menu { pointer-events: auto; }
-.menu-open .menu li {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* The stagger on the way in */
-.menu-open .menu li:nth-child(1) { transition-delay: 0.06s; }
-.menu-open .menu li:nth-child(2) { transition-delay: 0.14s; }
-.menu-open .menu li:nth-child(3) { transition-delay: 0.22s; }
-.menu-open .menu li:nth-child(4) { transition-delay: 0.30s; }
-
-@media (prefers-reduced-motion: reduce) {
-  /* :nth-child(n) matches the staggered rules' specificity so these win
-     on source order alone, without !important */
-  .menu li { transition: opacity 0.2s ease; transform: none; }
-  .menu-open .menu li { transition: opacity 0.2s ease; transform: none; }
-  .menu li:nth-child(n),
-  .menu-open .menu li:nth-child(n) { transition-delay: 0s; }
-  .menu a .ul { transition: none; }
 }
 
 /* ── Page shell ──
@@ -426,7 +297,13 @@ body {
   margin-bottom: 2em;
 }
 .reflect-group:last-child { margin-bottom: 0; }
-.reflect-label { margin-bottom: 0.6em; font-weight: 500; }
+.reflect-label {
+  margin-bottom: 0.6em;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
 
 .dinner-reflections ul { list-style: none; }
 .dinner-reflections li {
@@ -485,64 +362,361 @@ body {
   .photo-gallery { columns: 1; max-width: 420px; }
 }
 
-/* ── Back control ──
-   Drawn to the hamburger's own dimensions so the two top corners balance: the
-   same 4px padding around a 26 x 16 mark, the same 2px stroke as a bar, the
-   same full-strength ink. Sizing it as a small icon next to text left it
-   reading as an afterthought beside the much heavier bars. */
-.back {
+/* ── Home blob ──
+   The way home, in the top-left corner where the back arrow used to be: one
+   see-through blob that slowly changes shape and drifts through the palette, with small italic initials on top. The shape and the
+   colour run on different loop lengths (9s, 16s) so it never quite repeats. */
+.home-blob {
   position: absolute;
-  top: 38px;
-  left: 46px;
+  top: 26px;
+  left: 40px;
   z-index: 60;
-  padding: 4px;
+  width: 46px;
+  height: 46px;
   display: flex;
   align-items: center;
+  justify-content: center;
   color: var(--dark);
   text-decoration: none;
-  cursor: pointer;
 }
-.back svg {
-  display: block;
-  width: 26px;
-  height: 16px;
-  overflow: visible;
+.home-blob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  filter: blur(3px);
+  opacity: 0.42;
+  animation: home-blob-shape 9s ease-in-out infinite, home-blob-colour 16s linear infinite;
 }
-/* Nudges toward where it's taking you. The viewBox maps 1:1 to pixels, so the
-   translate is in real pixels. */
-.back svg path {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+.home-blob:hover::before,
+.home-blob:focus-visible::before { animation-duration: 3s, 6s; }
+.home-blob:focus-visible { outline: 2px solid var(--dark); outline-offset: 4px; }
+.home-blob span {
+  position: relative;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
-.back:hover svg path,
-.back:focus-visible svg path { transform: translateX(-2.5px); }
+@keyframes home-blob-shape {
+  0%, 100% { border-radius: 64% 36% 58% 42% / 44% 66% 34% 56%; transform: rotate(0deg) scale(1, 0.94); }
+  25%      { border-radius: 34% 66% 40% 60% / 66% 36% 64% 34%; transform: rotate(18deg) scale(0.94, 1.04); }
+  50%      { border-radius: 56% 44% 30% 70% / 36% 60% 40% 64%; transform: rotate(-10deg) scale(1.06, 0.96); }
+  75%      { border-radius: 40% 60% 68% 32% / 60% 32% 68% 40%; transform: rotate(8deg) scale(0.96, 1.06); }
+}
+@keyframes home-blob-colour {
+  0%, 100% { background: var(--blue); }
+  20%      { background: var(--purple); }
+  40%      { background: var(--pink); }
+  60%      { background: var(--red); }
+  80%      { background: var(--yellow); }
+}
+/* The initials shift with the blob, a darker shade of whichever colour it
+   is passing through, on the same 16s loop so the two stay in step */
+.home-blob span { animation: home-blob-ink 16s linear infinite; }
+@keyframes home-blob-ink {
+  0%, 100% { color: color-mix(in srgb, var(--blue) 55%, var(--dark)); }
+  20%      { color: color-mix(in srgb, var(--purple) 55%, var(--dark)); }
+  40%      { color: color-mix(in srgb, var(--pink) 50%, var(--dark)); }
+  60%      { color: color-mix(in srgb, var(--red) 55%, var(--dark)); }
+  80%      { color: color-mix(in srgb, var(--yellow) 45%, var(--dark)); }
+}
+.home-blob:hover span,
+.home-blob:focus-visible span { animation-duration: 6s; }
 
-/* Pinned to the viewport, so a long read can be left at any point. Used on
-   piece pages, where it's the only way out. */
-.back.is-sticky { position: fixed; }
+@media (prefers-reduced-motion: reduce) {
+  .home-blob span { animation: none; color: color-mix(in srgb, var(--blue) 55%, var(--dark)); }
+  .home-blob::before {
+    animation: none;
+    background: var(--blue);
+    border-radius: 55% 45% 52% 48% / 48% 58% 42% 52%;
+  }
+}
 
-/* Below ~720px the centred text column reaches back under the arrow (which
-   ends at x=76), so a pinned one would sit on top of the prose. Rounded up for
-   clearance; under this it scrolls away with the page instead. Recheck this
-   number whenever the measure above changes — a wider column crosses under the
-   arrow at a wider viewport. */
+/* ── Breadcrumb ──
+   "Alice Cai /" set small and upright in front of a section title, so the
+   title itself doubles as a way home. Sized in em of the h1, so it scales
+   with whichever title size the page uses. */
+.crumb {
+  font-style: normal;
+  font-size: 0.36em;
+  vertical-align: 0.5em;
+  color: var(--dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.crumb-sep {
+  font-style: normal;
+  font-size: 0.36em;
+  vertical-align: 0.5em;
+  margin: 0 0.4em 0 0.35em;
+  opacity: 0.5;
+}
+
+/* Pinned to the viewport on piece and dinner pages, so a long read can be
+   left at any point. */
+.home-blob.is-sticky { position: fixed; }
+
+/* Below ~740px the centred text column reaches under the blob (which ends at
+   x=86), so a pinned one would sit on top of the prose; under this it scrolls
+   away with the page instead. Recheck this number whenever the measure
+   changes: a wider column crosses under the blob at a wider viewport. */
 @media (max-width: 740px) {
-  .back.is-sticky { position: absolute; }
+  .home-blob.is-sticky { position: absolute; }
 }
 
 /* `.is-wide` is for pages whose content is a grid running flush against the
-   page's own side padding (the dinner template), rather than a centred prose
-   measure with margin to spare. Clearing the arrow (which ends at x=80) needs
-   real margin on both sides, not just past its column's own left edge — with
-   the dinner grid's 1080px cap and the page's 40px padding, that only happens
-   once the viewport clears 1080 + 2×40 padding + 2×40 clearance = 1240px.
-   Below it, back scrolls away with the page instead of sitting over the
-   grid. Recheck this number if the grid's own max-width changes. */
+   page's own side padding (the dinner template). With the dinner grid's
+   1080px cap and the page's 40px padding, the blob is only clear of it once
+   the viewport passes 1080 + 2×40 padding + 2×40 clearance = 1240px. Recheck
+   this number if the grid's own max-width changes. */
 @media (max-width: 1240px) {
-  .back.is-wide.is-sticky { position: absolute; }
+  .home-blob.is-wide.is-sticky { position: absolute; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .back svg path { transition: none; }
+/* The longer breadcrumb on piece and dinner pages, a small line above the
+   title: "Alice Cai / Writing /". */
+.crumbs {
+  font-family: var(--serif);
+  font-size: clamp(16px, 1.25vw, 21px);
+  text-align: center;
+  margin: 0 0 0.9em;
+}
+.crumbs a {
+  color: var(--dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.crumbs span { margin: 0 0.4em; opacity: 0.5; }
+
+/* ── Section frame ──
+   Writing, reading, cooking and projects share the home page's frame: a
+   thin ink box holding the blobs, the title ("Alice Cai / Writing") set into
+   its top-left edge, the page menu into its top-right edge, and a figure
+   label just inside under the title. The box sits at 12vh–88vh, the same as
+   the home page, so moving between them nothing jumps.
+
+   The frame is drawn by frame.js as SVG segments cut short of every .sf-txt
+   element crossing an edge, the same technique as drawFrame() on the home
+   page. Below 860px it all stacks and the box becomes a plain border. */
+.sf {
+  position: relative;
+  z-index: 10;
+  height: 100vh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.sf-box {
+  position: absolute;
+  left: 8vw;
+  top: 12vh;
+  width: 84vw;
+  height: 76vh;
+  overflow: hidden;
+}
+.sf-box > .blob-layer { position: absolute; z-index: 0; }
+
+.sf-txt { position: absolute; z-index: 20; margin: 0; width: max-content; }
+.sf-title {
+  left: 11vw;
+  top: 12vh;
+  transform: translateY(-55%);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(44px, 4.6vw, 92px);
+  line-height: 1;
+}
+.sf-title .crumb { font-size: 0.42em; vertical-align: 0.42em; }
+.sf-title .crumb-sep { font-size: 0.42em; vertical-align: 0.42em; margin: 0 0.35em 0 0.3em; }
+.sf-menu {
+  right: 11vw;
+  top: 12vh;
+  transform: translateY(-50%);
+  font-size: clamp(15px, 1.15vw, 22px);
+}
+.sf-menu a {
+  color: var(--dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.sf-menu .sep { margin: 0 0.35em; opacity: 0.45; }
+.sf-menu .here { font-style: italic; opacity: 0.55; }
+
+.sf-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 19;
+  pointer-events: none;
+  overflow: visible;
+}
+.sf-frame path { fill: none; stroke: var(--dark); stroke-width: 1.2; }
+
+.sf-caption {
+  font-family: var(--sans);
+  font-size: clamp(13px, 0.95vw, 18px);
+  line-height: 1.4;
+  margin: 0 0 18px;
+}
+.sf-note {
+  font-family: var(--sans);
+  font-size: clamp(13px, 0.95vw, 18px);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Left column inside the box: caption plus cards (writing, projects) or
+   caption plus intro (reading) */
+.sf-side {
+  position: absolute;
+  z-index: 10;
+  left: 3vw;
+  top: 3.1vw;
+  bottom: 2vw;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+/* ── Cards that open in the drawer ── */
+.sf-cards {
+  --card-w: clamp(112px, 9.2vw, 140px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--card-w));
+  gap: 14px;
+}
+.sf-card {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.2);
+  padding: 9px 10px 10px;
+  border: 1.2px solid var(--dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--dark);
+  transition: background 0.2s;
+}
+.sf-card:hover { background: rgba(35, 31, 28, 0.05); }
+.sf-card:focus-visible { outline: 2px solid var(--dark); outline-offset: 3px; }
+.sf-card[aria-expanded="true"] {
+  background: rgba(35, 31, 28, 0.08);
+  box-shadow: inset 0 0 0 1px var(--dark);
+}
+.sf-card-meta { font-family: var(--sans); font-size: 12px; line-height: 1.25; }
+.sf-card-title {
+  font-family: var(--serif);
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.12;
+  text-align: right;
+  align-self: flex-end;
+}
+
+/* The drawer: slides in over the right of the box. Kept 1px inside the box
+   so the frame's own edges stay visible around it. */
+.sf-drawer {
+  position: absolute;
+  z-index: 15;
+  top: 1px;
+  bottom: 1px;
+  right: 1px;
+  width: 56%;
+  box-sizing: border-box;
+  padding: 3.2vw 3vw 3vw;
+  background: var(--cream);
+  border-left: 1.2px solid var(--dark);
+  overflow: auto;
+  scrollbar-width: thin;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+.sf-drawer.is-shut { transform: translateX(14%); opacity: 0; pointer-events: none; visibility: hidden; }
+.sf-close {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  top: calc(1.4vw + 10px);
+  right: 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 6px 8px;
+}
+.sf-close:focus-visible { outline: 2px solid var(--dark); }
+.sf-item h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.4vw, 44px);
+  line-height: 1.05;
+  margin: 0 2.5em 0.5em 0;
+}
+.sf-item .meta { font-family: var(--sans); font-size: 13px; opacity: 0.75; margin: 0 0 1.2em; }
+.sf-item p { font-family: var(--sans); font-size: var(--fs-prose); line-height: 1.55; margin: 0 0 1em; max-width: 44em; }
+.sf-item .excerpt { font-family: var(--serif); font-size: clamp(17px, 1.25vw, 21px); line-height: 1.45; }
+.sf-item .sf-soon { opacity: 0.6; font-style: italic; }
+.sf-item a { color: var(--dark); text-decoration: underline; text-underline-offset: 0.18em; }
+@media (prefers-reduced-motion: reduce) { .sf-drawer { transition: none; } }
+
+/* ── Reading: intro on the left, the list scrolling inside the box ── */
+.sf-has-drawer .sf-side { width: calc(84vw * 0.44 - 6vw); }
+.sf-reading .sf-side { width: 26vw; }
+.sf-list {
+  position: absolute;
+  z-index: 10;
+  left: 33vw;
+  right: 3vw;
+  top: 3.1vw;
+  bottom: 3vw;
+  overflow: auto;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 92%, transparent);
+          mask-image: linear-gradient(transparent, #000 4%, #000 92%, transparent);
+}
+.sf-list ul {
+  list-style: none;
+  margin: 0.6em 0 2em;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.1vw, 19px);
+  line-height: 1.65;
+}
+.sf-list li { padding-left: 1.3em; text-indent: -1.3em; }
+.sf-list li::before { content: '•'; display: inline-block; width: 1.3em; text-indent: 0; font-size: 0.75em; }
+
+/* ── Cooking: the menus centred in the box ── */
+.sf-cooking .sf-side { bottom: auto; }
+.sf-menus {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(26px, 4vw, 70px);
+}
+.sf-menus a { display: block; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.sf-menus a:hover, .sf-menus a:focus-visible { transform: translateY(-4px); }
+.sf-menus img { display: block; height: clamp(200px, 36vh, 380px); width: auto; border: 1.2px solid var(--dark); }
+
+/* ── Narrow screens: stacked, the box a plain border ── */
+@media (max-width: 860px) {
+  .sf { height: auto; min-height: 0; overflow: visible; padding: 92px 20px 48px; }
+  .sf-frame { display: none; }
+  .sf-txt { position: static; transform: none; width: auto; }
+  .sf-title { font-size: clamp(38px, 11vw, 56px); margin-bottom: 10px; }
+  .sf-menu { font-size: 16px; margin-bottom: 22px; }
+  .sf-box { position: relative; left: auto; top: auto; width: auto; height: auto; border: 1.2px solid var(--dark); padding: 20px 18px; }
+  .sf-side, .sf-list, .sf-menus, .sf-drawer { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; overflow: visible; }
+  .sf-reading .sf-side, .sf-has-drawer .sf-side { width: auto; }
+  .sf-list { margin-top: 18px; -webkit-mask-image: none; mask-image: none; }
+  .sf-drawer { margin: 22px -18px -20px; padding: 22px 18px; border-left: 0; border-top: 1.2px solid var(--dark); }
+  .sf-drawer.is-shut { display: none; }
+  .sf-close { top: 14px; }
+  .sf-menus { flex-wrap: wrap; margin-top: 8px; gap: 18px; }
+  .sf-menus img { height: auto; width: min(240px, 70vw); }
 }
 
 /* ── Background blob layer ──

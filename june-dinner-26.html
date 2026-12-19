@@ -14,17 +14,11 @@
   <!-- Blobs live behind everything and are not interactive here -->
   <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-  <!-- Back goes to the cooking index, not the home page, and stays pinned -->
-  <a class="back is-sticky is-wide" href="cooking.html" aria-label="Back to cooking">
-    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M25 8H1M8 1L1 8l7 7" />
-    </svg>
-  </a>
-
-  <!-- No hamburger on a dinner detail: back to cooking is the only way onward -->
+  <!-- Home, pinned so a long read can be left at any point -->
+  <a class="home-blob is-sticky is-wide" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
   <main class="page dinner">
+    <p class="crumbs"><a href="index.html">Alice Cai</a><span aria-hidden="true">/</span><a href="cooking.html">Cooking</a><span aria-hidden="true">/</span></p>
     <h1>June Dinner &rsquo;26</h1>
 
     <div class="dinner-grid">

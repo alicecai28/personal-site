@@ -6,27 +6,19 @@
   <title>Alice Cai</title>
   <link rel="stylesheet" href="site.css" />
   <style>
-    /* Everything behind the menu recedes: the blobs, their words, and the
-       heading all fade together so the options read clearly on top */
-    .float-unit,
-    .hero-content,
-    .bio {
-      transition: opacity 0.5s ease;
-    }
-    .menu-open .float-unit,
-    .menu-open .hero-content,
-    .menu-open .bio { opacity: 0.28; }
+    .float-unit, .home-text, .home-frame { transition: opacity 0.5s ease; }
+    /* The home blob stays on top of an open thought, where it closes it */
+    .home .home-blob { z-index: 90; }
 
-    /* ── Hero ── */
+    /* ── Hero: the blob field, inside the frame ── */
     .hero {
-      position: relative;
-      width: 100%;
-      height: 100vh;
+      position: absolute;
+      left: 8vw;
+      top: 12vh;
+      width: 84vw;
+      height: 76vh;
       overflow: hidden;
       background-color: var(--cream);
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     /* ── Float units: each blob + word travel together ── */
@@ -59,6 +51,8 @@
       will-change: transform;
     }
     .float-unit .blob path { fill: currentColor; }
+    /* A little smaller than full-bleed, since the field is now framed */
+    .float-unit .blob { scale: 0.85; }
 
     .float-unit .blob-red {
       width: clamp(305px, 58vmin, 627px); height: clamp(276px, 52vmin, 564px);
@@ -144,134 +138,95 @@
       pointer-events: none;
     }
 
-    /* The centred heading must not intercept clicks aimed at blobs drifting
-       behind it — only the scroll arrow inside it stays interactive. */
-    .hero-content { pointer-events: none; }
-    .scroll-cue   { pointer-events: auto; }
+    /* ── Home layout ──
+       One screen, no scrolling. The blob field sits inside a thin ink frame;
+       the name and the menu are set into its top edge, the figure label sits
+       just inside under the name, and the bio (contact line included) straddles its left
+       side. The frame is drawn as SVG segments (drawFrame, below) so each
+       edge simply stops where a block of text crosses it: no box is painted
+       behind the words, and the blobs still show through them.
 
-    /* ── Hero heading — stays on top ── */
-    .hero-content {
+       Positions are in vw/vh so the composition scales with the window as
+       one piece. Below 860px it stacks instead (see the media query). */
+    .home {
       position: relative;
-      z-index: 10;
-      text-align: center;
+      height: 100vh;
+      min-height: 560px;
+      overflow: hidden;
+    }
+    .home-text { position: absolute; margin: 0; width: max-content; z-index: 10; }
+    .home-frame {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 9; pointer-events: none; overflow: visible;
+    }
+    .home-frame path { fill: none; stroke: var(--dark); stroke-width: 1.2; }
+
+    .home-title {
+      left: 11vw; top: 12vh; transform: translateY(-55%);
+      font-family: var(--serif); font-weight: 400; color: var(--dark);
+      font-size: clamp(44px, 4.6vw, 92px); line-height: 1; letter-spacing: -0.01em;
+    }
+    .home-title em { font-style: italic; }
+
+    .home-menu, .home-bio p {
+      font-family: var(--serif); color: var(--dark);
+      font-size: clamp(15px, 1.15vw, 22px); line-height: 1.12;
+    }
+    .home-menu { right: 11vw; top: 12vh; transform: translateY(-50%); }
+    .home-menu span { margin: 0 0.35em; opacity: 0.45; }
+    .home-menu a {
+      color: var(--dark); text-decoration: underline;
+      text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+    }
+    .home-menu a:hover { opacity: 0.6; }
+
+    /* Just inside the box under the name, left-aligned with it, so it reads
+       as the heading for what's in the box */
+    .home-caption {
+      left: 11vw; top: calc(12vh + 3.1vw);
+      font-family: var(--sans); color: var(--dark);
+      font-size: clamp(13px, 0.95vw, 18px);
     }
 
-    .hero-content h1 {
-      font-family: var(--serif);
-      font-size: clamp(44px, 7.6vw, 88px);
-      font-weight: 400;
-      line-height: 1.08;
-      color: var(--dark);
-      letter-spacing: -0.01em;
-    }
-    .hero-content h1 em { font-style: italic; }
+    .home-bio { left: 4vw; top: 50vh; width: 25vw; }
+    .home-bio p + p { margin-top: 1.12em; }
 
-    .hero-content p {
-      margin-top: 10px;
-      font-family: var(--sans);
-      font-size: clamp(16px, 2.3vw, 25px);
-      font-weight: 400;
-      color: var(--dark);
-      letter-spacing: 0.005em;
+    .home-bio a {
+      color: var(--dark); font-style: italic;
+      text-decoration: underline; text-underline-offset: 3px;
     }
+    .home-bio a:hover { opacity: 0.6; }
 
-    /* ── Scroll cue ──
-       Positioned absolutely rather than sitting in flow: the heading block is
-       vertically centred, so an in-flow arrow would push the text upward by
-       half of whatever gap it added. Out of flow, the arrow can sit as low as
-       we like and the heading stays exactly where it is. */
-    .scroll-cue {
-      position: absolute;
-      top: calc(100% + clamp(52px, 9vh, 96px));
-      left: 50%;
-      transform: translateX(-50%);
-      display: inline-flex;
-      color: rgba(35, 31, 28, 0.26);
-      transition: color 0.25s ease, transform 0.25s ease;
+    /* Under the box, the last icon's right edge on the frame's right edge */
+    .home-socials {
+      right: 8vw; top: calc(88vh + clamp(14px, 2.2vh, 24px));
+      display: flex; gap: clamp(16px, 1.6vw, 30px);
     }
-    .scroll-cue svg {
-      width: clamp(26px, 3vw, 34px);
-      height: clamp(26px, 3vw, 34px);
-      display: block;
+    .home-socials a {
+      color: var(--dark); display: flex; opacity: 0.9; transition: opacity 0.2s;
     }
-    .scroll-cue:hover,
-    .scroll-cue:focus-visible {
-      color: rgba(35, 31, 28, 0.55);
-      /* Keep the centring translate — a bare translateY would drop the -50% */
-      transform: translateX(-50%) translateY(4px);
-    }
+    .home-socials a:hover { opacity: 0.45; }
+    .home-socials svg { width: clamp(22px, 1.7vw, 34px); height: clamp(22px, 1.7vw, 34px); }
 
-    /* Smooth glide down to the bio, but respect a reduced-motion preference */
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .scroll-cue { transition: none; }
+    /* Narrow screens: the composition can't survive a phone, so it stacks
+       in reading order with the frame as a plain border around the blobs. */
+    @media (max-width: 860px) {
+      .home {
+        height: auto; min-height: 0; overflow: visible;
+        display: flex; flex-direction: column; gap: 22px;
+        padding: 110px 24px 56px;
+      }
+      .home-text { position: static; transform: none; width: auto; }
+      .home-frame { display: none; }
+      .home-title { order: 1; font-size: clamp(40px, 11vw, 60px); }
+      .home-menu { order: 2; }
+      .hero { order: 3; position: relative !important; left: auto !important; top: auto !important;
+              width: 100% !important; height: 62vh !important; border: 1.2px solid var(--dark); }
+      .home-caption { order: 4; margin-top: -12px; }
+      .home-bio { order: 5; }
+      .home-socials { order: 7; }
+      .home-menu, .home-bio p { font-size: 17px; line-height: 1.35; }
     }
-
-    /* ── Bio section ── */
-    .bio {
-      background-color: var(--cream);
-      /* Generous breathing room above and below the bio */
-      padding: clamp(110px, 16vh, 200px) 24px clamp(120px, 18vh, 220px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .bio-inner {
-      width: 100%;
-      max-width: 580px;
-    }
-
-    .bio-inner p {
-      font-family: var(--serif);
-      font-size: clamp(17px, 2vw, 21px);
-      line-height: 1.72;
-      color: var(--dark);
-      margin-bottom: 26px;
-    }
-
-    .bio-inner a {
-      color: var(--dark);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-style: italic;
-    }
-    .bio-inner a:hover { opacity: 0.6; }
-
-    .contact {
-      margin-top: 46px;
-      font-family: var(--serif);
-      font-size: clamp(17px, 2vw, 21px);
-      line-height: 1.72;
-      color: var(--dark);
-    }
-    .contact a {
-      color: var(--dark);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-style: italic;
-    }
-    .contact a:hover { opacity: 0.6; }
-
-    /* ── Social icons ── */
-    .socials {
-      display: flex;
-      gap: 28px;
-      align-items: center;
-      justify-content: center;
-      margin-top: 58px;
-    }
-    .socials a {
-      color: var(--dark);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      opacity: 0.85;
-      transition: opacity 0.2s;
-    }
-    .socials a:hover { opacity: 0.45; }
-    .socials svg { width: 27px; height: 27px; }
 
     /* ── Opened thought ──
        A full-viewport layer whose shape starts as an exact copy of the blob
@@ -343,17 +298,19 @@
 
     .thought-close {
       position: fixed;
-      /* Sits in from the corner rather than jammed against it */
-      top: 46px;
-      right: 58px;
+      /* Well in from the corner, so it sits with the open thought rather
+         than out at the screen edge */
+      top: 17vh;
+      right: 13vw;
       z-index: 2;
       appearance: none;
       background: none;
       border: 0;
       padding: 10px;
       cursor: pointer;
-      color: var(--dark);
-      opacity: 0.72;
+      /* In the thought's own colour, like its title */
+      color: var(--thought-tint, var(--dark));
+      opacity: 1;
       transform: scale(1);
       transition: opacity 0.22s ease,
                   transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -368,19 +325,18 @@
       -webkit-user-select: none;
     }
     .thought-close::-moz-focus-inner { border: 0; }
-    /* No ring on focus — the jump to full opacity is the focus indicator.
-       A small spring on the scale gives it a bit of life without turning into
-       a spin; :active presses back in so a click feels tactile. */
+    /* No ring on focus — growing slightly is the focus indicator. A small
+       spring on the scale gives it a bit of life without turning; :active
+       presses back in so a click feels tactile. */
     .thought-close:hover,
     .thought-close:focus-visible {
-      opacity: 1;
-      transform: scale(1.16);
+      transform: scale(1.18);
     }
     .thought-close:active { transform: scale(0.94); transition-duration: 0.08s; }
     .thought-close svg {
       display: block;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       pointer-events: none;   /* clicks always land on the button itself */
     }
 
@@ -423,6 +379,9 @@
     #mm-aisafety .mm-lines path.mm-decor.is-dotted { stroke-width: 2.2; }
     .mm-lines path.mm-wave { stroke-width: 2.8; opacity: 0.9; stroke-linecap: round; }
     .mm-lines circle { fill: var(--thought-tint, currentColor); }
+    /* While a closing thought is pulled back into its blob */
+    .pull-w { display: inline-block; white-space: nowrap; }
+    svg.is-pulling path, svg.is-pulling circle { transition: stroke .55s ease-out, fill .55s ease-out; }
 
     .mm-node {
       position: absolute;
@@ -507,26 +466,9 @@
 </head>
 <body>
 
-  <!-- Hamburger nav -->
-  <nav class="nav" aria-label="Main">
-    <button class="nav-toggle" id="nav-toggle"
-            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
-    <!-- The duplicated word in each item is the hover underline; see the
-         .menu a .ul rule in site.css. aria-hidden keeps it from being read. -->
-    <ul class="menu" id="menu">
-      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
-      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
-      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
-      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
-    </ul>
-  </nav>
 
   <!-- Hero -->
+  <main class="home">
   <section class="hero" id="hero">
 
     <!-- Each float-unit: blob + its paired word travel together -->
@@ -570,43 +512,19 @@
       <span class="word word-purple">strategy</span>
     </div>
 
-    <!-- Main heading — stays centered, above blobs -->
-    <div class="hero-content">
-      <h1>Hi! I'm <em>Alice Cai</em>.</h1>
-      <p>I'm currently thinking about a lot of things.</p>
-
-      <!-- Scroll cue. A real anchor, so it also works by keyboard and
-           degrades to a plain jump if smooth scrolling is unavailable. -->
-      <a class="scroll-cue" href="#bio" aria-label="Scroll to bio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M12 4.5v14M5.5 12.5l6.5 6.5 6.5-6.5" />
-        </svg>
-      </a>
-    </div>
   </section>
 
-  <!-- Bio -->
-  <section class="bio" id="bio">
-    <div class="bio-inner">
-      <p>
-        I'm a 3<sup>rd</sup> year at <em>UChicago</em> studying Business Economics and HIPS
-        (History &amp; Philosophy of Science). I do some <a href="writing.html">writing</a>,
-        <a href="reading.html">reading</a>, <a href="projects.html">projects</a>, &amp;&nbsp;<a href="cooking.html">cooking</a>.
-      </p>
-      <p>
-        In general, I want to develop and promote a more accurate understanding of the world.
-        Day to day, I enjoy talking to strangers, fresh cut flowers, and art museums.
-      </p>
+    <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-      <p class="contact">
-        I'm very happy to chat, feel free to <a href="mailto:aliceee.c4@gmail.com">email</a>
-        or <a href="https://calendly.com/aliceee-c4" target="_blank" rel="noopener noreferrer">schedule a 1-1</a>!
-      </p>
-
-      <!-- Social icons -->
-      <div class="socials">
+    <h1 class="home-text home-title">Hi! I’m <em>Alice Cai</em>.</h1>
+    <nav class="home-text home-menu" aria-label="Pages">I’ve done some: <a href="writing.html">writing</a><span aria-hidden="true">/</span><a href="reading.html">reading</a><span aria-hidden="true">/</span><a href="cooking.html">cooking</a><span aria-hidden="true">/</span><a href="projects.html">projects</a></nav>
+    <p class="home-text home-caption">fig. 1 — things I’m currently thinking about (click one)</p>
+    <div class="home-text home-bio">
+      <p>I’m a 3<sup>rd</sup> year at <em>UChicago</em> studying Business Economics and HIPS (History &amp; Philosophy of Science), currently on leave for the <a href="https://generatorresidency.org/" target="_blank" rel="noopener noreferrer">Generator Residency</a> where I’m doing AI safety generalist work.</p>
+      <p>In general, I want to develop and promote a more accurate understanding of the world. Day to day, I enjoy talking to strangers, fresh cut flowers, and art museums.</p>
+      <p>I’m very happy to chat, feel free to <a href="mailto:aliceee.c4@gmail.com">email</a> or <a href="https://calendly.com/aliceee-c4" target="_blank" rel="noopener noreferrer">schedule a 1-1</a>!</p>
+    </div>
+    <div class="home-text home-socials">
         <a href="https://www.linkedin.com/in/alice-cai-09b95b223/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10v-7a6 6 0 0 1 6-6z"/>
@@ -619,9 +537,9 @@
             <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
           </svg>
         </a>
-      </div>
     </div>
-  </section>
+    <svg class="home-frame" id="home-frame" aria-hidden="true"></svg>
+  </main>
 
   <!-- Opened thought. Shape and colour are set from whichever blob was clicked. -->
   <div class="thought" id="thought" role="dialog" aria-modal="true" aria-labelledby="thought-title">
@@ -1695,8 +1613,8 @@
          page already sits on cream everywhere (body, hero and bio all share
          it), so no sheet is needed: fading the *contents* leaves a clean cream
          field with nothing to bleed through. */
-      const backdrop = [document.querySelector('.nav'), hero, document.querySelector('.bio')]
-        .filter(Boolean);
+      const backdrop = [hero,
+                        ...document.querySelectorAll('.home-text, .home-frame')];
 
       const now = () => performance.now() / 1000;
 
@@ -1715,6 +1633,11 @@
         b.frozen = false;
         b.el.classList.remove('is-hot');
       }
+
+      // On an open thought the corner blob goes back to the home view
+      document.querySelector('.home-blob').addEventListener('click', e => {
+        if (open) { e.preventDefault(); closeBtn.click(); }
+      });
 
       for (const b of blobs) {
         const hit = b.path;
@@ -1779,12 +1702,12 @@
 
          The angle is held throughout: an oval at 40deg is still an oval, and
          animating it to zero read as a spin. */
-      function runMorph(b, dir, done) {
+      function runMorph(b, dir, done, opts = {}) {
         const R_OPEN = 88;
         // Square clearing the viewport diagonal, so a tilted shape still
         // covers the corners
         const COVER = Math.hypot(innerWidth, innerHeight) * 1.25;
-        const DUR = dir > 0 ? 780 : 620;
+        const DUR = opts.dur || (dir > 0 ? 780 : 620);
 
         // Opening leaves the hovered blob; closing arrives at the resting one
         const edge = blobState(b, dir > 0 ? b.hot : 0);
@@ -1793,7 +1716,7 @@
         shape.style.transformOrigin = '50% 50%';
         shape.style.willChange = 'transform, opacity, filter';
         /* Suppress the backdrop's own opacity transition for the duration.
-           .bio carries transition:opacity .5s for the menu dimming, and with
+           The text blocks carry transition:opacity .5s for the menu dimming, and with
            that live every per-frame write here would be smeared half a second
            behind the morph. */
         for (const el of backdrop) el.style.transition = 'none';
@@ -1803,7 +1726,9 @@
         const t0 = performance.now();
         (function step(nowMs) {
           const raw = Math.min(1, (nowMs - t0) / DUR);
-          const p   = easeInOut(dir > 0 ? raw : 1 - raw);   // 0 = blob, 1 = page
+          // 0 = blob, 1 = page. A close that pulls the words in shares their
+          // easing, so the page and the words arrive at the blob together.
+          const p   = opts.ease ? 1 - opts.ease(raw) : easeInOut(dir > 0 ? raw : 1 - raw);
 
           shapeP.setAttribute('d',
             pathFromRadii(edge.radii.map(r => lerp(r, R_OPEN, p)), b.ptOffset));
@@ -1817,16 +1742,27 @@
           shape.style.width  = lerp(edge.rect.width,  COVER, p) + 'px';
           shape.style.height = lerp(edge.rect.height, COVER, p) + 'px';
 
-          const blurNow = lerp(edge.blur, 0, p);
+          /* On the pull-in close the edge is blurred well beyond the blob's own
+             softness while it crosses the screen, so it never shows as a line */
+          const blurNow = lerp(edge.blur, 0, p) + (opts.softEdge || dir > 0 ? 70 * Math.sin(Math.PI * p) : 0);
           // A zero-radius blur still costs a filter pass on a huge layer
           shape.style.filter  = blurNow < 0.35 ? 'none' : `blur(${blurNow.toFixed(1)}px)`;
           shape.style.opacity = lerp(edge.opacity, 0.20, Math.pow(p, 0.65)).toFixed(3);
 
           // The page behind recedes to bare cream as the thought takes over
-          const hidden = Math.min(1, p * 1.7);
+          // (on the pull-in close it stays away until the words have nearly landed)
+          // (opening, it shows through the swelling bubble and only goes once
+          // the bubble is most of the way open)
+          const hidden = opts.keepContent ? Math.min(1, (1 - raw) / 0.35)
+                       : dir > 0 ? Math.min(1, Math.max(0, (p - 0.45) / 0.5)) ** 1.4
+                       : Math.min(1, p * 1.7);
           for (const el of backdrop) el.style.opacity = (1 - hidden).toFixed(3);
 
-          content.style.opacity = Math.max(0, (p - 0.5) / 0.5).toFixed(3);
+          // The pull-in close keeps the words visible while they travel and
+          // only lets the last of them go as they land
+          content.style.opacity = (opts.keepContent
+            ? Math.min(1, (1 - raw) / 0.12)
+            : Math.max(0, (p - 0.5) / 0.5)).toFixed(3);
 
           if (raw < 1) { requestAnimationFrame(step); return; }
           // Stop promoting the layer once it is static
@@ -1857,11 +1793,110 @@
         });
       }
 
+      /* Closing a thought: every word and line of it is pulled back into the
+         blob it came from, blurring and taking on the blob's colour as it goes,
+         while the page shrinks in step around it. Everything arrives at the
+         same moment, as one soft smudge that settles into the blob.
+
+         Kept cheap to draw: each word is its own GPU layer, so its move, blur
+         and fade run on the compositor, and the colour (which does need
+         repainting) changes only in the first half-second. */
+      const PULL_DUR = 1500;
+      // Constant acceleration from a moving start: position = .5t + .5t²
+      const PULL_EASE_CSS = 'cubic-bezier(.333,.167,.667,.5)';
+      const pullEase = t => 0.5 * t + 0.5 * t * t;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Wrap each word of el's text in its own span, keeping words unbreakable
+      // so lines wrap exactly as before
+      function splitWords(el) {
+        const walk = n => {
+          for (const c of [...n.childNodes]) {
+            if (c.nodeType === 3 && c.textContent.trim()) {
+              const frag = document.createDocumentFragment();
+              for (const tok of c.textContent.split(/(\s+)/)) {
+                if (!tok) continue;
+                if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(tok)); continue; }
+                const w = document.createElement('span');
+                w.className = 'pull-w';
+                w.textContent = tok;
+                frag.appendChild(w);
+              }
+              c.replaceWith(frag);
+            } else if (c.nodeType === 1 && c.namespaceURI !== 'http://www.w3.org/2000/svg') walk(c);
+          }
+        };
+        walk(el);
+      }
+
+      function pullIn(b) {
+        const edge = blobState(b, 0);
+        const cx = edge.rect.left + edge.rect.width / 2;
+        const cy = edge.rect.top + edge.rect.height / 2;
+        // The blob as it looks at rest: its colour at its resting opacity over cream
+        const cream = getComputedStyle(document.body).backgroundColor;
+        const a = Math.round(b.baseOpacity * 100);
+        const probe = document.createElement('i');
+        probe.style.color = `color-mix(in srgb, ${edge.colour} ${a}%, ${cream})`;
+        document.body.appendChild(probe);
+        const blobInk = getComputedStyle(probe).color;
+        probe.remove();
+
+        splitWords(titleEl);
+        splitWords(bodyEl);
+        const words = [...content.querySelectorAll('.pull-w')];
+        // Drawings travel whole: diagram lines, rings, pictures
+        const pieces = [...bodyEl.querySelectorAll('svg, img')].filter(el => !el.parentElement.closest('svg'));
+        const dist = r => Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
+        const rects = new Map([...words, ...pieces].map(el => [el, el.getBoundingClientRect()]));
+        const far = Math.max(1, ...[...rects.values()].map(dist));
+        const spreadX = edge.rect.width * 0.35, spreadY = edge.rect.height * 0.3;
+
+        const move = (el, delay, spin, endScale) => {
+          const r = rects.get(el);
+          if (!r.width && !r.height) return;
+          // Land a little scattered over the blob, so they pile up into it
+          const dx = cx + (Math.random() - .5) * spreadX - (r.left + r.width / 2);
+          const dy = cy + (Math.random() - .5) * spreadY - (r.top + r.height / 2);
+          const mx = dx * 0.35 - dy * 0.08, my = dy * 0.35 + dx * 0.08;   // a slight curve
+          el.style.willChange = 'transform, filter, opacity';
+          el.animate([
+            { transform: 'translate(0,0) rotate(0) scale(1)', opacity: 1, filter: 'blur(0px)' },
+            { transform: `translate(${mx}px,${my}px) rotate(${spin * .4}deg) scale(.8)`, filter: 'blur(2px)', offset: .35 },
+            { transform: `translate(${dx * .8}px,${dy * .8}px) rotate(${spin * .8}deg) scale(${endScale * 1.4})`, opacity: .95, filter: 'blur(5px)', offset: .8 },
+            { transform: `translate(${dx}px,${dy}px) rotate(${spin}deg) scale(${endScale})`, opacity: .9, filter: 'blur(8px)' }],
+            { duration: PULL_DUR - delay, delay, easing: PULL_EASE_CSS, fill: 'forwards' });
+        };
+        for (const w of words) {
+          // Nearer words set off a little later, so everything lands together
+          const delay = (1 - dist(rects.get(w)) / far) * 450;
+          const ink = getComputedStyle(w).color;
+          move(w, delay, (Math.random() - .5) * 24, .45);
+          w.animate([{ color: ink }, { color: blobInk }], { duration: 550, delay, easing: 'ease-out', fill: 'forwards' });
+        }
+        for (const el of pieces) {
+          el.style.transformOrigin = 'center';
+          // Diagram lines take their colour from --thought-tint; ease it over
+          if (el.tagName.toLowerCase() === 'svg') {
+            el.classList.add('is-pulling');
+            el.style.setProperty('--thought-tint', blobInk);
+            el.style.color = blobInk;
+          }
+          move(el, 0, 12, .12);
+        }
+      }
+
       function closeThought(pop) {
         if (!open || busy) return;
         const b = open;
         busy = true;
+        const pull = !reduceMotion.matches;
+        if (pull) {
+          closeBtn.style.opacity = '0';
+          pullIn(b);
+        }
         runMorph(b, -1, () => {
+          closeBtn.style.opacity = '';
           layer.classList.remove('is-active');
           layer.setAttribute('aria-hidden', 'true');
           document.body.classList.remove('thought-open');
@@ -1883,7 +1918,7 @@
           mounted && mounted.destroy && mounted.destroy();
           mounted = null;
           open = null; busy = false;
-        });
+        }, pull ? { dur: PULL_DUR, ease: pullEase, softEdge: true, keepContent: true } : {});
         if (!pop) history.pushState({}, '', location.pathname);
       }
 
@@ -1920,8 +1955,52 @@
   <script>
   </script>
 
-  <!-- Dropdown behaviour lives in menu.js, shared with the other pages -->
-  <script src="menu.js"></script>
+
+  <script>
+    /* The frame around the blob field, drawn as separate segments so each edge
+       stops PAD px short of any text block that crosses it. Recomputed on
+       resize and once the fonts land, since both change where text sits. */
+    {
+      const home  = document.querySelector('.home');
+      const svg   = document.getElementById('home-frame');
+      const field = document.getElementById('hero');
+      const PAD = 12;
+      const cut = (a, b, holes) => {
+        let segs = [[a, b]];
+        for (const [h0, h1] of holes) {
+          segs = segs.flatMap(([s0, s1]) => {
+            if (h1 <= s0 || h0 >= s1) return [[s0, s1]];
+            const out = [];
+            if (h0 > s0) out.push([s0, h0]);
+            if (h1 < s1) out.push([h1, s1]);
+            return out;
+          });
+        }
+        return segs;
+      };
+      function drawFrame() {
+        if (getComputedStyle(svg).display === 'none') return;   // stacked layout
+        const o = home.getBoundingClientRect();
+        const f = field.getBoundingClientRect();
+        const l = f.left - o.left, t = f.top - o.top, r = f.right - o.left, b = f.bottom - o.top;
+        const holes = [...home.querySelectorAll('.home-text')].map(e => {
+          const q = e.getBoundingClientRect();
+          return [q.left - o.left - PAD, q.top - o.top - PAD, q.right - o.left + PAD, q.bottom - o.top + PAD];
+        });
+        let d = '';
+        for (const [y, a, c] of [[t, l, r], [b, l, r]])
+          for (const [x0, x1] of cut(a, c, holes.filter(h => h[1] <= y && h[3] >= y).map(h => [h[0], h[2]])))
+            d += `M${x0},${y}H${x1}`;
+        for (const [x, a, c] of [[l, t, b], [r, t, b]])
+          for (const [y0, y1] of cut(a, c, holes.filter(h => h[0] <= x && h[2] >= x).map(h => [h[1], h[3]])))
+            d += `M${x},${y0}V${y1}`;
+        svg.innerHTML = `<path d="${d}"/>`;
+      }
+      addEventListener('resize', () => requestAnimationFrame(drawFrame));
+      document.fonts.ready.then(drawFrame);
+      drawFrame();
+    }
+  </script>
 
 </body>
 </html>

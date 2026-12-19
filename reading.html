@@ -5,155 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reading — Alice Cai</title>
   <link rel="stylesheet" href="site.css" />
-  <style>
-    body { min-height: 100vh; overflow-x: hidden; }
-
-    /* Sizes come from the shared scale in site.css; only layout is set here. */
-    .page {
-      padding-bottom: 130px;
-      text-align: center;
-    }
-
-    h1 { margin-bottom: 34px; }
-
-    /* The standfirst runs wide and tight, as in the mockup — a long measure
-       with close leading, so it reads as one block rather than a paragraph.
-       The measure is in em, so the line count holds as the size clamps. */
-    .intro {
-      font-size: var(--fs-lead);
-      line-height: 1.22;
-      max-width: 27em;
-      margin: 0 auto;
-      text-wrap: balance;
-    }
-    .intro em { font-style: italic; }
-
-    .footnote {
-      font-size: var(--fs-body);
-      line-height: 1.3;
-      margin-top: 46px;
-    }
-
-    /* Items are left-aligned to each other but the block is centred on the
-       page, so it sizes to its longest line — max-content does both. */
-    .list {
-      list-style: none;
-      width: max-content;
-      max-width: 100%;
-      margin: 62px auto 0;
-      text-align: left;
-      font-family: var(--sans);
-      font-size: var(--fs-body);
-    }
-
-    .list li {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      line-height: 1.5;
-      margin-bottom: 2px;
-    }
-    .list li::before {
-      content: '•';
-      font-size: 0.78em;
-      line-height: inherit;
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 720px) {
-      .list { width: auto; margin-top: 44px; }
-      .intro { max-width: none; }
-    }
-  </style>
 </head>
 <body>
 
-  <!-- Blobs live behind everything and are not interactive here -->
-  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+  <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
-  <a class="back" href="index.html" aria-label="Back to home">
-    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M25 8H1M8 1L1 8l7 7" />
-    </svg>
-  </a>
+  <!-- The section frame: see "Section frame" in site.css and frame.js -->
+  <main class="sf sf-reading">
+    <h1 class="sf-txt sf-title"><a class="crumb" href="index.html">Alice Cai</a><span class="crumb-sep" aria-hidden="true">/</span>Reading</h1>
+    <nav class="sf-txt sf-menu" aria-label="Sections">I&rsquo;ve done some: <a href="writing.html">writing</a><span class="sep" aria-hidden="true">/</span><span class="here" aria-current="page">reading</span><span class="sep" aria-hidden="true">/</span><a href="cooking.html">cooking</a><span class="sep" aria-hidden="true">/</span><a href="projects.html">projects</a></nav>
 
-  <nav class="nav" aria-label="Main">
-    <button class="nav-toggle" id="nav-toggle"
-            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="sf-box">
+      <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-    <ul class="menu" id="menu">
-      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
-      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
-      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
-      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
-    </ul>
-  </nav>
+      <div class="sf-side">
+        <p class="sf-caption">fig. 3 &mdash; books, blogs, essays, and poems*</p>
+        <p class="sf-note">*This is a running list of texts that have had varying degrees of impact on how I think about things or are associated with a particular turning point in no particular order. This is <em>not</em> a list of recommendations.</p>
+      </div>
 
-  <main class="page">
-    <h1>Reading</h1>
+      <!-- Scrolls inside the box; add a line to add a text -->
+      <div class="sf-list" tabindex="0" aria-label="Reading list">
+        <ul>
+          <li>the stranger by albert camus</li>
+          <li>the republic by plato</li>
+          <li>the second sex by simone de beauvior</li>
+          <li>on the genealogy of morality by friedrich nietzsche</li>
+          <li>the midnight library by matt haig</li>
+          <li>on earth we&rsquo;re briefly gorgeous by ocean vuong</li>
+          <li>truth and politics by hannah arendt</li>
+          <li>1984 by george orwell</li>
+          <li>brave new world by aldous huxley</li>
+          <li>amusing ourselves to death by neil postman</li>
+          <li>the coddling of the american mind by greg lukianoff and jonathan haidt</li>
+          <li>one-dimensional man by herbert marcuse</li>
+          <li>the birth of biopolitics by michel foucault</li>
+          <li>a woman of no important by sonia purnell</li>
+          <li>alexander hamilton by ron chernow</li>
+          <li>reinventing the renaissance by ada palmer</li>
+          <li>cities and ambition by paul graham</li>
+          <li>how to feel good by evan conrad</li>
+          <li>the white album by joan didion</li>
+          <li>on sincerity by joe carlsmith</li>
+          <li>blessing for the brokenhearted by jan richardson</li>
+          <li>drawing is thinking by alice maher</li>
+          <li>the best books will disappear into your life by robin waldun</li>
+          <li>being a woman by ajeya cotra</li>
+          <li>small rain by garth greenwell</li>
+          <li>maybe you&rsquo;re not actually trying by cate hall</li>
+          <li>strategies for learning by andy masley</li>
+          <li>i did this without your knowledge by joec</li>
+        </ul>
+      </div>
+    </div>
 
-    <p class="intro">
-      This is a running list of texts that have had varying degrees of impact
-      on how I think about things or are associated with a particular turning
-      point in no particular order. This is <em>not</em> a list of recommendations.
-    </p>
-
-    <p class="footnote">*includes books, blogs, essays, and poems</p>
-
-    <ul class="list">
-      <li>the stranger by albert camus</li>
-      <li>the republic by plato</li>
-      <li>the second sex by simone de beauvior</li>
-      <li>on the genealogy of morality by friedrich nietzsche</li>
-      <li>the midnight library by matt haig</li>
-      <li>on earth we&rsquo;re briefly gorgeous by ocean vuong</li>
-      <li>truth and politics by hannah arendt</li>
-      <li>1984 by george orwell</li>
-      <li>brave new world by aldous huxley</li>
-      <li>amusing ourselves to death by neil postman</li>
-      <li>the coddling of the american mind by greg lukianoff and jonathan haidt</li>
-      <li>one-dimensional man by herbert marcuse</li>
-      <li>the birth of biopolitics by michel foucault</li>
-      <li>a woman of no important by sonia purnell</li>
-      <li>alexander hamilton by ron chernow</li>
-      <li>reinventing the renaissance by ada palmer</li>
-      <li>cities and ambition by paul graham</li>
-      <li>how to feel good by evan conrad</li>
-      <li>the white album by joan didion</li>
-      <li>on sincerity by joe carlsmith</li>
-      <li>blessing for the brokenhearted by jan richardson</li>
-      <li>drawing is thinking by alice maher</li>
-      <li>the best books will disappear into your life by robin waldun</li>
-      <li>being a woman by ajeya cotra</li>
-      <li>small rain by garth greenwell</li>
-      <li>maybe you&rsquo;re not actually trying by cate hall</li>
-      <li>strategies for learning by andy masley</li>
-      <li>i did this without your knowledge by joec</li>
-    </ul>
+    <svg class="sf-frame" aria-hidden="true"></svg>
   </main>
 
   <script src="blobs.js"></script>
-  <script src="menu.js"></script>
+  <script src="frame.js"></script>
   <script>
-    /* Laid out to match the mockup: blue and yellow across the top, red just
-       below centre-left, pink at the right, purple bottom-left. */
     mountBlobField(document.getElementById('blob-layer'), [
-      { color: 'var(--blue)',   opacity: 0.58, hx: 0.10, hy: 0.15, rate: 0.95,
-        w: 'clamp(290px, 54vmin, 580px)', h: 'clamp(250px, 47vmin, 505px)' },
-      { color: 'var(--yellow)', opacity: 0.62, hx: 0.87, hy: 0.13, rate: 1.18,
-        w: 'clamp(300px, 56vmin, 610px)', h: 'clamp(240px, 45vmin, 480px)' },
-      { color: 'var(--red)',    opacity: 0.46, hx: 0.31, hy: 0.36, rate: 0.80,
-        w: 'clamp(260px, 48vmin, 520px)', h: 'clamp(250px, 46vmin, 500px)' },
-      { color: 'var(--pink)',   opacity: 0.52, hx: 0.88, hy: 0.62, rate: 1.06,
-        w: 'clamp(265px, 49vmin, 535px)', h: 'clamp(255px, 47vmin, 515px)' },
-      { color: 'var(--purple)', opacity: 0.46, hx: 0.14, hy: 0.74, rate: 0.72,
-        w: 'clamp(275px, 51vmin, 555px)', h: 'clamp(265px, 49vmin, 530px)' },
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.22, rate: 0.92,
+        w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
+      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.22, rate: 1.14,
+        w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.40, hy: 0.55, rate: 0.82,
+        w: 'clamp(255px, 47vmin, 510px)', h: 'clamp(245px, 45vmin, 490px)' },
+      { color: 'var(--purple)', opacity: 0.44, hx: 0.18, hy: 0.80, rate: 0.74,
+        w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.82, hy: 0.76, rate: 1.04,
+        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
     ]);
   </script>
 

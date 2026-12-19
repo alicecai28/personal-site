@@ -5,70 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects — Alice Cai</title>
   <link rel="stylesheet" href="site.css" />
-  <style>
-    body { min-height: 100vh; overflow-x: hidden; }
-
-    /* Sizes come from the shared scale in site.css; only layout is set here.
-
-       A placeholder holds one line where the other section pages hold a
-       grid or a list. The title stays exactly where it sits on those pages
-       — same shell, same 120px — and the min-height keeps the empty space
-       below it looking like room left for something, rather than a page
-       that failed to load its contents. */
-    .page { min-height: 78vh; }
-
-    h1 { margin-bottom: 22px; }
-  </style>
 </head>
 <body>
 
-  <!-- Blobs live behind everything and are not interactive here -->
-  <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
+  <a class="home-blob" href="index.html" aria-label="Alice Cai, home"><span aria-hidden="true">AC</span></a>
 
-  <!-- 26 x 16 viewBox with a 2px stroke: the hamburger's exact bar geometry -->
-  <a class="back" href="index.html" aria-label="Back to home">
-    <svg viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M25 8H1M8 1L1 8l7 7" />
-    </svg>
-  </a>
+  <!-- The section frame: see "Section frame" in site.css and frame.js -->
+  <main class="sf sf-has-drawer">
+    <h1 class="sf-txt sf-title"><a class="crumb" href="index.html">Alice Cai</a><span class="crumb-sep" aria-hidden="true">/</span>Projects</h1>
+    <nav class="sf-txt sf-menu" aria-label="Sections">I&rsquo;ve done some: <a href="writing.html">writing</a><span class="sep" aria-hidden="true">/</span><a href="reading.html">reading</a><span class="sep" aria-hidden="true">/</span><a href="cooking.html">cooking</a><span class="sep" aria-hidden="true">/</span><span class="here" aria-current="page">projects</span></nav>
 
-  <nav class="nav" aria-label="Main">
-    <button class="nav-toggle" id="nav-toggle"
-            aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    <div class="sf-box">
+      <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
-    <ul class="menu" id="menu">
-      <li><a href="writing.html">writing<span class="ul" aria-hidden="true">writing</span></a></li>
-      <li><a href="reading.html">reading<span class="ul" aria-hidden="true">reading</span></a></li>
-      <li><a href="cooking.html">cooking<span class="ul" aria-hidden="true">cooking</span></a></li>
-      <li><a href="projects.html">projects<span class="ul" aria-hidden="true">projects</span></a></li>
-    </ul>
-  </nav>
+      <div class="sf-side">
+        <p class="sf-caption">fig. 5 &mdash; past projects (click one)</p>
+        <div class="sf-cards">
+          <button class="sf-card" type="button" aria-controls="mwea-retreat" aria-expanded="false">
+            <span class="sf-card-meta">MWEA</span>
+            <span class="sf-card-title">Midwest EA Fall 2026 Retreat</span>
+          </button>
+          <button class="sf-card" type="button" aria-controls="uchicago-ea" aria-expanded="false">
+            <span class="sf-card-meta">UChicago EA</span>
+            <span class="sf-card-title">Programming &amp; Mentorship</span>
+          </button>
+          <button class="sf-card" type="button" aria-controls="kaya-guides" aria-expanded="false">
+            <span class="sf-card-meta">Kaya Guides</span>
+            <span class="sf-card-title">Self-Help Practitioners Network</span>
+          </button>
+          <button class="sf-card" type="button" aria-controls="ladph-report" aria-expanded="false">
+            <span class="sf-card-meta">LA DPH</span>
+            <span class="sf-card-title">Financial Assistance Landscape Report</span>
+          </button>
+        </div>
+      </div>
 
-  <main class="page">
-    <h1>Projects</h1>
+      <!-- Opened by the cards above; the one marked data-default shows on arrival -->
+      <aside class="sf-drawer" aria-label="Selected piece">
+        <button class="sf-close" type="button" aria-label="Close panel">close &#x2715;</button>
+        <article class="sf-item" id="mwea-retreat" hidden>
+          <h2>Midwest EA Fall 2026 Retreat</h2>
+          <p class="meta">Midwest EA</p>
+          <p class="sf-soon">More on this soon.</p>
+        </article>
+        <article class="sf-item" id="uchicago-ea" hidden>
+          <h2>Programming &amp; Mentorship</h2>
+          <p class="meta">UChicago EA</p>
+          <p class="sf-soon">More on this soon.</p>
+        </article>
+        <article class="sf-item" id="kaya-guides" hidden>
+          <h2>Self-Help Practitioners Network</h2>
+          <p class="meta">Kaya Guides</p>
+          <p class="sf-soon">More on this soon.</p>
+        </article>
+        <article class="sf-item" id="ladph-report" data-default hidden>
+          <h2>Financial Assistance Landscape Report</h2>
+          <p class="meta">Los Angeles Department of Public Health &middot; Summer 2025</p>
+          <p>Designed and formatted the Financial Assistance Landscape Report for external release for the Los Angeles Department of Public Health.</p>
+          <p><a href="http://ph.lacounty.gov/hccp/docs/FALandscapeReport2025.pdf" target="_blank" rel="noopener noreferrer">See the full report &rarr;</a></p>
+        </article>
+      </aside>
+    </div>
 
-    <p class="section-title">coming soon</p>
+    <svg class="sf-frame" aria-hidden="true"></svg>
   </main>
 
   <script src="blobs.js"></script>
-  <script src="menu.js"></script>
+  <script src="frame.js"></script>
   <script>
     mountBlobField(document.getElementById('blob-layer'), [
-      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.16, rate: 0.92,
+      { color: 'var(--blue)',   opacity: 0.56, hx: 0.12, hy: 0.22, rate: 0.92,
         w: 'clamp(280px, 52vmin, 560px)', h: 'clamp(245px, 46vmin, 495px)' },
-      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.15, rate: 1.14,
+      { color: 'var(--yellow)', opacity: 0.58, hx: 0.86, hy: 0.22, rate: 1.14,
         w: 'clamp(295px, 55vmin, 595px)', h: 'clamp(235px, 44vmin, 470px)' },
-      { color: 'var(--red)',    opacity: 0.44, hx: 0.33, hy: 0.50, rate: 0.82,
+      { color: 'var(--red)',    opacity: 0.44, hx: 0.40, hy: 0.55, rate: 0.82,
         w: 'clamp(255px, 47vmin, 510px)', h: 'clamp(245px, 45vmin, 490px)' },
-      { color: 'var(--pink)',   opacity: 0.50, hx: 0.86, hy: 0.70, rate: 1.04,
-        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
-      { color: 'var(--purple)', opacity: 0.44, hx: 0.15, hy: 0.78, rate: 0.74,
+      { color: 'var(--purple)', opacity: 0.44, hx: 0.18, hy: 0.80, rate: 0.74,
         w: 'clamp(270px, 50vmin, 545px)', h: 'clamp(260px, 48vmin, 520px)' },
+      { color: 'var(--pink)',   opacity: 0.50, hx: 0.82, hy: 0.76, rate: 1.04,
+        w: 'clamp(260px, 48vmin, 525px)', h: 'clamp(250px, 46vmin, 505px)' },
     ]);
   </script>
 
