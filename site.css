@@ -11,33 +11,36 @@
   box-sizing: border-box;
 }
 
+/* font-display: block waits briefly for the real fonts rather than drawing a
+   stand-in and swapping, which made every page's text visibly shrink a moment
+   after it appeared. Each page also preloads them in its <head>. */
 @font-face {
   font-family: 'Instrument Serif';
   src: url('fonts/InstrumentSerif-Regular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: 'Instrument Serif';
   src: url('fonts/InstrumentSerif-Italic.ttf') format('truetype');
   font-weight: 400;
   font-style: italic;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: 'Libre Franklin';
   src: url('fonts/LibreFranklin-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 @font-face {
   font-family: 'Libre Franklin';
   src: url('fonts/LibreFranklin-Italic-Variable.ttf') format('truetype');
   font-weight: 100 900;
   font-style: italic;
-  font-display: swap;
+  font-display: block;
 }
 
 :root {
@@ -75,6 +78,16 @@ body {
   background-color: var(--cream);
   color: var(--dark);
 }
+
+/* Scrollbars, everywhere (the page and every scrolling panel): a thin,
+   rounded, translucent thumb on no track, so a scrollable area reads as
+   part of the page rather than a grey system bar. */
+* { scrollbar-width: thin; scrollbar-color: rgba(35, 31, 28, 0.22) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(35, 31, 28, 0.22); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(35, 31, 28, 0.4); }
+*::-webkit-scrollbar-corner { background: transparent; }
 
 /* ── Page shell ──
    The frame every non-hero page sits in. Individual pages set their own
@@ -386,6 +399,9 @@ body {
   filter: blur(3px);
   opacity: 0.42;
   animation: home-blob-shape 9s ease-in-out infinite, home-blob-colour 16s linear infinite;
+  /* Set from the clock in each page's <head>, so the blob picks up where it
+     was on the last page instead of restarting at blue */
+  animation-delay: var(--blob-t9, 0s), var(--blob-t16, 0s);
 }
 .home-blob:hover::before,
 .home-blob:focus-visible::before { animation-duration: 3s, 6s; }
@@ -413,7 +429,7 @@ body {
 }
 /* The initials shift with the blob, a darker shade of whichever colour it
    is passing through, on the same 16s loop so the two stay in step */
-.home-blob span { animation: home-blob-ink 16s linear infinite; }
+.home-blob span { animation: home-blob-ink 16s linear infinite; animation-delay: var(--blob-t16, 0s); }
 @keyframes home-blob-ink {
   0%, 100% { color: color-mix(in srgb, var(--blue) 55%, var(--dark)); }
   20%      { color: color-mix(in srgb, var(--purple) 55%, var(--dark)); }
@@ -535,6 +551,7 @@ body {
   top: 12vh;
   transform: translateY(-50%);
   font-size: clamp(15px, 1.15vw, 22px);
+  line-height: 1.12;   /* matches the home page menu exactly */
 }
 .sf-menu a {
   color: var(--dark);
@@ -543,7 +560,8 @@ body {
   text-underline-offset: 0.18em;
 }
 .sf-menu .sep { margin: 0 0.35em; opacity: 0.45; }
-.sf-menu .here { font-style: italic; opacity: 0.55; }
+/* Upright, like the link it replaces, so the menu doesn't shift between pages */
+.sf-menu .here { opacity: 0.55; }
 
 .sf-frame {
   position: absolute;
@@ -578,12 +596,11 @@ body {
   top: 3.1vw;
   bottom: 2vw;
   overflow: auto;
-  scrollbar-width: thin;
 }
 
 /* ── Cards that open in the drawer ── */
 .sf-cards {
-  --card-w: clamp(112px, 9.2vw, 140px);
+  --card-w: clamp(96px, 7.6vw, 116px);
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--card-w));
   gap: 14px;
@@ -593,9 +610,9 @@ body {
   box-sizing: border-box;
   cursor: pointer;
   width: var(--card-w);
-  height: calc(var(--card-w) * 1.2);
-  padding: 9px 10px 10px;
-  border: 1.2px solid var(--dark);
+  height: calc(var(--card-w) * 1.35);
+  padding: 8px 9px 9px;
+  border: 1px solid var(--dark);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -604,10 +621,7 @@ body {
 }
 .sf-card:hover { background: rgba(35, 31, 28, 0.05); }
 .sf-card:focus-visible { outline: 2px solid var(--dark); outline-offset: 3px; }
-.sf-card[aria-expanded="true"] {
-  background: rgba(35, 31, 28, 0.08);
-  box-shadow: inset 0 0 0 1px var(--dark);
-}
+.sf-card[aria-expanded="true"] { background: rgba(35, 31, 28, 0.08); }
 .sf-card-meta { font-family: var(--sans); font-size: 12px; line-height: 1.25; }
 .sf-card-title {
   font-family: var(--serif);
@@ -631,7 +645,6 @@ body {
   background: var(--cream);
   border-left: 1.2px solid var(--dark);
   overflow: auto;
-  scrollbar-width: thin;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
 }
 .sf-drawer.is-shut { transform: translateX(14%); opacity: 0; pointer-events: none; visibility: hidden; }
@@ -639,12 +652,14 @@ body {
   all: unset;
   cursor: pointer;
   position: absolute;
-  top: calc(1.4vw + 10px);
-  right: 16px;
-  font-family: var(--sans);
-  font-size: 13px;
-  padding: 6px 8px;
+  top: calc(1.4vw + 6px);
+  right: 14px;
+  padding: 8px;
+  color: var(--dark);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.sf-close svg { display: block; width: 20px; height: 20px; }
+.sf-close:hover { transform: scale(1.15); }
 .sf-close:focus-visible { outline: 2px solid var(--dark); }
 .sf-item h2 {
   font-family: var(--serif);
@@ -671,7 +686,6 @@ body {
   top: 3.1vw;
   bottom: 3vw;
   overflow: auto;
-  scrollbar-width: thin;
   -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 92%, transparent);
           mask-image: linear-gradient(transparent, #000 4%, #000 92%, transparent);
 }
@@ -717,6 +731,102 @@ body {
   .sf-close { top: 14px; }
   .sf-menus { flex-wrap: wrap; margin-top: 8px; gap: 18px; }
   .sf-menus img { height: auto; width: min(240px, 70vw); }
+}
+
+/* ── Piece pages ──
+   A single piece of writing in the section frame (version "A.2" of the piece
+   mockups). The full title sits in the frame line after "AC / Writing /";
+   inside the box, the title and date sit on the left and the essay scrolls on
+   the right with its own indicator (piece.js). The prose reuses the .article
+   rules above for quotes, lists, footnotes and margin notes. */
+.sf-piece .sf-title { font-size: clamp(40px, 4vw, 80px); }
+.sf-piece .sf-side { width: 20vw; }
+.pc-side-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(20px, 1.6vw, 28px);
+  line-height: 1.1;
+  margin: 0 0 0.7em;
+}
+.pc-meta { font-family: var(--sans); font-size: clamp(13px, 0.95vw, 15px); line-height: 1.5; margin: 0; }
+
+.pc-scroll {
+  position: absolute;
+  left: 27vw;
+  right: 3.8vw;                    /* just inside the scroll line */
+  top: 5.6vw;
+  bottom: 3.1vw;
+  overflow-y: auto;
+  overflow-x: hidden;              /* margin notes must never make it scroll sideways */
+  scrollbar-width: none;           /* replaced by .pc-rail */
+  outline: none;
+  /* The text fades only at an edge that has more text beyond it: nothing is
+     faded at the start, or at the end once you get there. piece.js sets the
+     classes as you scroll. */
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+          mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+.pc-scroll::-webkit-scrollbar { display: none; }
+.pc-scroll.has-above { --fade-top: 2.2em; }
+.pc-scroll.has-below { --fade-bottom: 2.6em; }
+
+.sf-piece .article .prose,
+.sf-piece .article .footnotes { margin-left: 0; margin-right: 13em; max-width: none; }
+.sf-piece .article .prose { font-size: clamp(12.5px, 0.88vw, 14px); line-height: 1.55; padding-bottom: 0.5em; }
+.sf-piece .article .prose p { margin-bottom: 1em; }
+.sf-piece .article .prose p:last-child { margin-bottom: 0; }
+.sf-piece .article .footnotes { margin-top: 2.6em; padding-bottom: 0.5em; }
+/* Section break: a short dash, centred */
+.sf-piece .article .prose hr { margin: 1.4em 0; text-align: center; }
+.sf-piece .article .prose hr::before { content: '-'; font-size: 1.5em; line-height: 1; opacity: 0.85; }
+/* Margin notes go to the right of the text here; the left is the sidebar */
+.sf-piece .article .prose .sidenote { left: auto; right: -12.6em; width: 11em; text-align: left; }
+
+/* The scroll indicator: a faint hairline with a small dark pill, held in from
+   the box's top and bottom lines. Click or drag along it to move through. */
+.pc-rail {
+  position: absolute;
+  right: 2.4vw;
+  top: 7vw;
+  bottom: 4.6vw;
+  width: 14px;
+  cursor: pointer;
+  touch-action: none;
+}
+.pc-rail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(35, 31, 28, 0.28);
+}
+.pc-thumb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 99px;
+  background: var(--dark);
+  transition: width 0.15s, margin 0.15s;
+}
+.pc-rail:hover .pc-thumb, .pc-rail.is-dragging .pc-thumb { width: 5px; margin-left: -2.5px; }
+
+/* Too little room beside the text for a margin note; the footnote at the end
+   still carries it */
+@media (max-width: 1100px) {
+  .sf-piece .article .prose .sidenote { display: none; }
+  .sf-piece .article .prose, .sf-piece .article .footnotes { margin-right: 1em; }
+}
+/* Phones: the page itself scrolls, like a normal article */
+@media (max-width: 860px) {
+  .sf-piece .sf-side { width: auto; margin-bottom: 18px; }
+  .pc-scroll { position: static; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .pc-rail { display: none; }
 }
 
 /* ── Background blob layer ──

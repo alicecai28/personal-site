@@ -84,10 +84,11 @@
   addEventListener('hashchange', () => open(decodeURIComponent(location.hash.slice(1)), false));
 
   // Open the piece named in the address; otherwise, on a wide screen, the
-  // item marked data-default (or the first), so the box isn't half empty.
-  // Nothing opens on its own on a phone.
+  // item marked data-default, if the page marks one. A page with no
+  // data-default (writing) arrives with the drawer shut. Nothing opens on its
+  // own on a phone.
   const fromHash = decodeURIComponent(location.hash.slice(1));
-  const first = items.find(i => i.hasAttribute('data-default')) || items[0];
+  const first = items.find(i => i.hasAttribute('data-default'));
   if (items.some(i => i.id === fromHash)) open(fromHash, false);
   else if (!narrow.matches && first) open(first.id, false);
   else drawer.classList.add('is-shut');

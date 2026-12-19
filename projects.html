@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects — Alice Cai</title>
+  <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/LibreFranklin-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <script>/* AC blob animation clock, shared across pages (see .home-blob in site.css) */{const n=Date.now(),s=document.documentElement.style;s.setProperty("--blob-t9",-(n%9000)+"ms");s.setProperty("--blob-t16",-(n%16000)+"ms");}</script>
   <link rel="stylesheet" href="site.css" />
 </head>
 <body>
@@ -19,7 +23,7 @@
       <div class="blob-layer" id="blob-layer" aria-hidden="true"></div>
 
       <div class="sf-side">
-        <p class="sf-caption">fig. 5 &mdash; past projects (click one)</p>
+        <p class="sf-caption">fig. 5 &mdash; past projects</p>
         <div class="sf-cards">
           <button class="sf-card" type="button" aria-controls="mwea-retreat" aria-expanded="false">
             <span class="sf-card-meta">MWEA</span>
@@ -42,7 +46,7 @@
 
       <!-- Opened by the cards above; the one marked data-default shows on arrival -->
       <aside class="sf-drawer" aria-label="Selected piece">
-        <button class="sf-close" type="button" aria-label="Close panel">close &#x2715;</button>
+        <button class="sf-close" type="button" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         <article class="sf-item" id="mwea-retreat" hidden>
           <h2>Midwest EA Fall 2026 Retreat</h2>
           <p class="meta">Midwest EA</p>

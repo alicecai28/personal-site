@@ -6,7 +6,8 @@ No build step; every page is plain HTML served as-is.
 |---|---|
 | `site.css` | type, palette, home blob, breadcrumbs, section frame, blob layer — **shared by every page** |
 | `frame.js` | section pages: draws the frame and runs the card drawer |
-| `notes.js` | places footnote echoes in an article's left margin |
+| `notes.js` | places footnote echoes in a piece's margin |
+| `piece.js` | piece pages: the scroll indicator, edge fades, wheel and keys |
 | `images/` | photos used in pieces |
 | `blobs.js` | background blob field (`mountBlobField`), for pages where blobs are scenery |
 | `index.html` | hero, bio, and all eight thought overlays (its blobs are interactive, so it keeps its own engine) |
@@ -16,6 +17,11 @@ No build step; every page is plain HTML served as-is.
 Fonts are self-hosted in `fonts/`. Faces are set only through two tokens in
 `site.css`, `--serif` (Instrument Serif, regular + italic only, no bold) and
 `--sans` (Libre Franklin, a variable font covering weights 100 to 900, plus italic). Never write a family name into a page; use the token.
+Every page preloads the three faces it uses most (serif regular and italic, sans
+regular) with `<link rel="preload">` in its `<head>`, and the `@font-face` rules use
+`font-display: block`. Together they stop text drawing in a stand-in font and then
+visibly shrinking when the real one arrives. A new page needs the same three
+preload lines.
 
 There is no hamburger menu (removed December 2026): the home page's own text
 menu ("I've done some: …") is the way into each section. Section pages lead
@@ -26,6 +32,10 @@ thought it closes the thought) and a breadcrumb, "Alice Cai /"
 in `.crumb` in front of the h1. Piece and dinner pages have the same blob,
 pinned, and a longer breadcrumb line above the title, `.crumbs`: "Alice Cai /
 Writing /" (or Cooking), each part a link. There is no back arrow any more.
+The blob's animation runs off the clock (a one-line script in every page's
+`<head>` sets `--blob-t9` / `--blob-t16`), so it carries on from page to page
+instead of restarting. The current page in the section menu is upright, not
+italic, so the menu text doesn't shift between pages.
 
 **Type scale** — also in `site.css`, taken from `writing.html`. A page sets
 layout, never sizes, so a new page can't invent its own:
@@ -113,8 +123,8 @@ Below 860px the pages stack and the box becomes a plain border.
   card to its item). The open item goes in the address (`writing.html#man-on-the-bus`),
   so a link can open a specific one, and each piece's breadcrumb links back
   to its own card. On arrival a wide screen opens the item marked
-  `data-default` (writing: the newest piece; projects: the LA DPH report);
-  a phone opens nothing. Esc or "close ✕" shuts it.
+  `data-default` if there is one (projects: the LA DPH report). Writing has
+  none, so it arrives with the drawer shut. A phone opens nothing. Esc or the × shuts it.
 - **Reading**: the caption and the asterisked intro on the left, the list
   scrolling inside the box on the right (one title per line).
 - **Cooking**: the three menus centred in the box, each linking to its dinner
@@ -248,52 +258,59 @@ class="sf-item">` to the drawer, with the same id in the card's
 `aria-controls` and the article's `id`. Copy an existing pair: the card holds
 the small label (publication or date) and the title; the article holds the
 title, the full date, an opening excerpt in `.excerpt`, and a "Read the full
-piece" link. Order in the markup is order on the page. Move `data-default` to
-the new article if it should be the one that opens on arrival.
+piece" link. Order in the markup is order on the page. The writing page opens
+with the drawer shut; adding `data-default` to an article would open it on arrival.
 
 Cards are a grid of `repeat(auto-fill, var(--card-w))`, so they fill the left
 column and wrap on their own.
 
-For a piece with its own page, copy `liebestraum.html`, swap the `<h1>` and the
-paragraphs, and link to it from the drawer item. The article styles all live in
-`site.css` under `.article`, so a piece file is boilerplate plus prose:
+For a piece with its own page, copy `liebestraum.html` and change four things:
+the title (in `<title>`, the frame `<h1>` after "AC / Writing /", the
+`.pc-side-title` and the `.pc-scroll` aria-label), the date in `.pc-meta`, the
+`writing.html#<id>` link in the breadcrumb, and the prose inside `.prose`. Then
+link to it from the drawer item.
 
-- `.prose` sets the sans at `--fs-prose` on a **`max-width` in `em`** — one
-  number, and the line length holds constant as the type clamps. Currently
-  `38em`, about 100 characters at every width down to 760px. Lower it to widen
-  the side margins.
-- Paragraphs are separated by one blank line; `<hr>` draws the em-dash section
-  break, its margin collapsing with the paragraph's, so the `hr` margin alone
-  is the whole gap. `<blockquote>` indents an extract on both sides — no rule,
-  no quote marks, just the inset. `<figure><img>` runs the column's full width,
-  and `<ol>` is indented to match.
+Piece pages use the section frame ("Piece pages" in `site.css`, and `piece.js`):
+
+- The full title sits in the frame line after "AC / Writing /", with no menu.
+  Inside the box, the left column is just the title and the date; the essay
+  scrolls on its own in `.pc-scroll` to the right, in the sans at
+  `clamp(12.5px, 0.88vw, 14px)`, line-height 1.55. The text runs nearly to the scroll line, with 13em kept
+  free on its right for margin notes.
+- The scroll area starts a little below the sidebar's title and stops clear of
+  the box's bottom line. Each piece has its own pair of background blobs.
+  The text fades only at an edge with more text beyond it: `piece.js` toggles
+  `has-above` / `has-below`, so the first line is never faded on arrival, nor
+  the last once you reach it.
+- The browser's scrollbar is hidden; the indicator is `.pc-rail`, a faint
+  hairline with a small dark pill sized to how much of the piece is showing
+  (version S2 of the mockups), held in from the box lines. Click or drag along
+  it to jump. A wheel anywhere on the page scrolls the essay, and the essay
+  has focus on load so the arrow and space keys work straight away.
+- Below 860px the frame goes and the page scrolls like a normal article.
+- The prose still uses the `.article` rules below (quotes, lists, footnotes);
+  `.sf-piece` only overrides size, spacing and the margin notes.
+- `<hr>` is a centred "-" section break.
 - **Footnotes** are written once, in the `<ol>` inside `<footer class="footnotes">`
-  at the end of `<main>`, and echoed into the left margin by `notes.js`:
+  at the end of the article, and echoed into the margin by `notes.js`:
 
   ```html
   …don’t know?<sup id="fnref1"><a href="#fn1">1</a></sup><span
     class="sidenote" data-for="fnref1" data-note="fn1" aria-hidden="true"></span>
   ```
 
-  The echo span is **left empty on purpose** — `notes.js` fills it from the
+  The echo span is **left empty on purpose**: `notes.js` fills it from the
   `<li>` named by `data-note`. Typing the text a second time in the markup lets
   the margin copy drift from the real footnote, which is exactly what happened
   once.
 
-  The echo's vertical position has to be measured. CSS can put it out in the
-  margin (absolute against the paragraph) or align it to the citing line
-  (absolute against an inline anchor) — not both, since those need different
+  The echo's vertical position has to be measured. CSS can put it in the
+  margin (absolute against the paragraph) or line it up with the citing line
+  (absolute against an inline anchor), but not both, since those need different
   containing blocks. So `notes.js` reads the `<sup>`'s `offsetTop`, which is
   relative to the paragraph precisely because the paragraph is positioned.
-  Hidden below 1000px, where the margin is too narrow to hold it.
-- The way out is the breadcrumb above the title (home, or the writing index)
-  and the home blob, which carries `is-sticky` so it stays put while reading.
-  That reverts to `absolute` below 740px: the centred column reaches under the
-  blob there, and a pinned one would sit on top of the prose. **If the measure
-  changes, recheck that breakpoint**: a wider column crosses under the blob at
-  a wider viewport.
-- Titles use `--fs-title-sm`, a step down from the section pages — a piece's
-  title is a sentence rather than a single word.
+  On piece pages the echo sits to the **right** of the text (the left is the
+  sidebar) and is hidden below 1100px, where the text takes that room back; the footnote at the end still carries it.
 
 ---
 
