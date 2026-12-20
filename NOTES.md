@@ -8,6 +8,7 @@ No build step; every page is plain HTML served as-is.
 | `frame.js` | section pages: draws the frame and runs the card drawer |
 | `notes.js` | places footnote echoes in a piece's margin |
 | `piece.js` | piece, reading and dinner pages: the scroll indicator, edge fades, wheel and keys |
+| `projects.js` | Opens the big pictures on the projects page (theory of change) |
 | `dinner.js` | dinner pages: the large photo viewer |
 | `images/` | photos used in pieces |
 | `blobs.js` | background blob field (`mountBlobField`), for pages where blobs are scenery |
@@ -129,7 +130,14 @@ Below 860px the pages stack and the box becomes a plain border.
   tucked close under the title, with the date a little further down (`<p class="meta"><span>…</span><span>…</span></p>`).
   Photos go above the description in a `.pj-shots` block: the first image
   (class `pj-cover`, e.g. a report's title page) large on the left and the
-  next four in a 2×2 grid beside it (`images/<project-id>-1.jpg` …). A phone opens nothing. Esc or the × shuts it.
+  next four in a 2×2 grid beside it (`images/<project-id>-1.jpg` …).
+  A single picture uses `<img class="pj-slide">` instead (Kaya Guides' slide).
+  A "See full …" link that opens a big picture over the box is a
+  `<button class="pj-link" data-opens="<id>">` pointing at a `.pj-toc` block
+  after the drawer (projects.js opens and closes it). Kaya Guides' theory of
+  change has `.pj-spot` circles placed in % over the picture's numbers, each
+  followed by its `.pj-note`; add `up` to a note that should open upwards.
+  On a phone the picture is 900px wide and pans sideways. A phone opens nothing. Esc or the × shuts it.
 - **Reading**: the caption and the asterisked intro on the left, the list
   scrolling inside the box on the right (one title per line).
 - **Cooking**: the three menus centred in the box, each linking to its dinner
