@@ -124,8 +124,12 @@ Below 860px the pages stack and the box becomes a plain border.
   card to its item). The open item goes in the address (`writing.html#man-on-the-bus`),
   so a link can open a specific one, and each piece's breadcrumb links back
   to its own card. On arrival a wide screen opens the item marked
-  `data-default` if there is one (projects: the LA DPH report). Writing has
-  none, so it arrives with the drawer shut. A phone opens nothing. Esc or the × shuts it.
+  `data-default` if there is one. Neither writing nor projects has one, so
+  both arrive with the drawer shut. On projects the subheading is the company,
+  tucked close under the title, with the date a little further down (`<p class="meta"><span>…</span><span>…</span></p>`).
+  Photos go above the description in a `.pj-shots` block: the first image
+  (class `pj-cover`, e.g. a report's title page) large on the left and the
+  next four in a 2×2 grid beside it (`images/<project-id>-1.jpg` …). A phone opens nothing. Esc or the × shuts it.
 - **Reading**: the caption and the asterisked intro on the left, the list
   scrolling inside the box on the right (one title per line).
 - **Cooking**: the three menus centred in the box, each linking to its dinner

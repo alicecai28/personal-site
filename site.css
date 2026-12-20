@@ -520,6 +520,16 @@ body {
   margin: 0 2.5em 0.5em 0;
 }
 .sf-item .meta { font-family: var(--sans); font-size: 13px; opacity: 0.75; margin: 0 0 1.2em; }
+/* Projects: the company on one line, the date underneath, a size down */
+.sf-item .meta span { display: block; }
+.sf-projects .sf-item .meta { font-size: 13.5px; line-height: 1.3; }
+/* The company sits just under the title; the date a little further down */
+.sf-projects .sf-item h2 { margin-bottom: 0.05em; }
+.sf-projects .sf-item .meta span + span { margin-top: 0.55em; }
+/* Project photos: the cover large on the left, four pages in a 2x2 grid beside it */
+.pj-shots { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 8px; max-width: min(100%, 420px); margin: 0 0 1.4em; align-items: start; }
+.pj-shots img { display: block; width: 100%; height: auto; border: 1px solid rgba(35,31,28,.18); }
+.pj-shots .pj-cover { grid-row: 1 / span 2; height: 100%; object-fit: cover; object-position: top; }
 .sf-item p { font-family: var(--sans); font-size: var(--fs-prose); line-height: 1.55; margin: 0 0 1em; max-width: 44em; }
 .sf-item .excerpt { font-family: var(--serif); font-size: clamp(17px, 1.25vw, 21px); line-height: 1.45; }
 .sf-item .sf-soon { opacity: 0.6; font-style: italic; }
