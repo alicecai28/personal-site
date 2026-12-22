@@ -530,6 +530,8 @@ body {
 .pj-shots { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto; gap: 8px; max-width: min(100%, 420px); margin: 0 0 1.4em; align-items: start; }
 .pj-shots img { display: block; width: 100%; height: auto; border: 1px solid rgba(35,31,28,.18); }
 .pj-shots .pj-cover { grid-row: 1 / span 2; height: 100%; object-fit: cover; object-position: top; }
+/* Three landscape photos: one large, two stacked beside it */
+.pj-shots-3 { grid-template-columns: 2fr 1fr; max-width: min(100%, 460px); }
 /* A single picture (e.g. a slide), as wide as the photo grid */
 .pj-slide { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 0 1.4em; border: 1px solid rgba(35,31,28,.18); }
 /* "See full …" opens a picture over the box, so it is a button dressed as the links */

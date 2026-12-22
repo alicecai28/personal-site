@@ -132,6 +132,7 @@ Below 860px the pages stack and the box becomes a plain border.
   (class `pj-cover`, e.g. a report's title page) large on the left and the
   next four in a 2×2 grid beside it (`images/<project-id>-1.jpg` …).
   A single picture uses `<img class="pj-slide">` instead (Kaya Guides' slide).
+  Three landscape photos: `pj-shots pj-shots-3`, one large and two stacked (UChicago EA).
   A "See full …" link that opens a big picture over the box is a
   `<button class="pj-link" data-opens="<id>">` pointing at a `.pj-toc` block
   after the drawer (projects.js opens and closes it). Kaya Guides' theory of
